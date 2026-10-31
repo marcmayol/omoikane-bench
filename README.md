@@ -23,9 +23,11 @@ You need Python 3.9 or newer (standard library only, no `pip install`), internet
 
 ```
 git clone <this repo> && cd omoikane-bench
-python run.py --quick        # 3,000 and 10,000 memories, 2 timing rounds (~5-10 min)
-python run.py                # 3,000, 10,000 and 100,000 memories, 3 timing rounds (about an hour)
+python run.py --quick        # 3,000 and 10,000 memories, 2 timing rounds
+python run.py                # 3,000, 10,000 and 100,000 memories, 3 timing rounds
 ```
+
+On an 8-thread desktop with an NVMe SSD, with 250 questions, `--quick` takes about 15 minutes and the full run one and a half to two hours: at 100,000 memories loading takes ~10 minutes and each engram search ~2 s.
 
 | Option | What it does |
 |---|---|
@@ -96,7 +98,7 @@ All searches ask for 10 results, as agents get them. A question counts as found 
 - **Questions with no answer.** Returning something for them costs little in search (the agent reads and discards), so that row is information, not a score. It matters more for recall, where whatever is injected lands in the agent's context: there, injecting less on these is better.
 - **Recall has no rival here.** Its numbers can be compared only with themselves, between versions or settings.
 - **Tokens are an estimate** (characters / 4).
-- **Synthetic notes at 100,000** are realistic in vocabulary but not in structure. Results there say how each system degrades with noise.
+- **Synthetic notes at 100,000** are realistic in vocabulary but not in structure. Results there say how each system degrades with noise. A few of them (about 10 in 100,000) are changed by Omoikane's secret redaction on import and share their title with others, so they can't be mapped back; they are distractors, never answers, and the run logs them.
 - **One corpus, one language.** English technical documentation is a fair middle ground (it's what both systems are mostly used with), but a different corpus (conversation-style notes, code, other languages) may give different results. Omoikane's model is multilingual and engram has no semantic search; English documentation favours neither on that count.
 - **The writer of the questions** chooses what to ask. Instructions ask for a spread across sources and details from the whole note, but a different writer will give somewhat different numbers. More sets from more writers make it better.
 - **The harness author maintains one of the two systems.** Review `run.py` (it is short) and send corrections.

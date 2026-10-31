@@ -1,0 +1,825 @@
+{
+ "date": "2026-10-31 13:21",
+ "machine": {
+  "label": "windows",
+  "os": "Windows-11-10.0.26300-SP0",
+  "arch": "AMD64",
+  "python": "3.13.3",
+  "cpus": 8,
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "ram_gb": 63.9,
+  "work_disk": "C: SSD NVMe KINGSTON SA2000M8500G"
+ },
+ "versions": {
+  "omoikane": "omoi 1.0.0",
+  "engram": "engram 3.6.0",
+  "omoikane_asset": "omoi-x86_64-pc-windows-msvc.zip",
+  "omoikane_sha256": "33d7b1606d8093a6aa8e6004b15d5a32f61f9bb375ca8b2e9448ca57c57ea929",
+  "engram_asset": "engram_3.6.0_windows_amd64.zip",
+  "engram_sha256": "22650375af19d1e46ffe1f376314c12c20370dfd19045fbc649a95991706a102",
+  "omoikane_model": "potion-multilingual-128M-int8-7af456ef"
+ },
+ "options": "scales [100000], 1 timing round(s), top 10",
+ "question_files": [
+  "smoke.tsv"
+ ],
+ "question_counts": {
+  "short": 3,
+  "natural": 3,
+  "paraphrase": 2,
+  "none": 2
+ },
+ "smoke_only": true,
+ "corpus_sha256": "4e32d70b9e0c1d7ab86aa903d77be8707d1bf61389ba5ae7ccd391dd438d3910",
+ "questions_sha256": {
+  "smoke.tsv": "72afe07d619a80197be8b11ab3dd40a481ec5916249f465396f85194e1d515a6"
+ },
+ "git": "54fd48a870c3",
+ "scales": [
+  {
+   "memories": 100000,
+   "synthetic": 65565,
+   "load": {
+    "omoikane": {
+     "seconds": 120.01,
+     "peak_rss_mb": 804.8,
+     "stored": 100000,
+     "mapped": 99989,
+     "disk_mb": 262.9
+    },
+    "engram": {
+     "seconds": 496.17,
+     "peak_rss_mb": 349.4,
+     "stored": 100000,
+     "mapped": 100000,
+     "disk_mb": 692.9
+    }
+   },
+   "quality": {
+    "omoikane": {
+     "short": {
+      "n": 3,
+      "top1": 1.0,
+      "top3": 1.0,
+      "top5": 1.0,
+      "top10": 1.0,
+      "mrr": 1.0,
+      "returns_nothing": 0.0
+     },
+     "natural": {
+      "n": 3,
+      "top1": 0.6666666666666666,
+      "top3": 1.0,
+      "top5": 1.0,
+      "top10": 1.0,
+      "mrr": 0.7777777777777778,
+      "returns_nothing": 0.0
+     },
+     "paraphrase": {
+      "n": 2,
+      "top1": 0.0,
+      "top3": 0.0,
+      "top5": 0.0,
+      "top10": 0.0,
+      "mrr": 0.0,
+      "returns_nothing": 0.0
+     },
+     "none": {
+      "n": 2,
+      "returns_something": 1.0,
+      "mean_results": 10.0
+     },
+     "all": {
+      "n": 8,
+      "top1": 0.625,
+      "top3": 0.75,
+      "top5": 0.75,
+      "top10": 0.75,
+      "mrr": 0.6666666666666666,
+      "returns_nothing": 0.0
+     }
+    },
+    "engram_clean": {
+     "short": {
+      "n": 3,
+      "top1": 0.6666666666666666,
+      "top3": 0.6666666666666666,
+      "top5": 0.6666666666666666,
+      "top10": 0.6666666666666666,
+      "mrr": 0.6666666666666666,
+      "returns_nothing": 0.0
+     },
+     "natural": {
+      "n": 3,
+      "top1": 0.6666666666666666,
+      "top3": 0.6666666666666666,
+      "top5": 0.6666666666666666,
+      "top10": 1.0,
+      "mrr": 0.7037037037037037,
+      "returns_nothing": 0.0
+     },
+     "paraphrase": {
+      "n": 2,
+      "top1": 0.0,
+      "top3": 0.0,
+      "top5": 0.0,
+      "top10": 0.5,
+      "mrr": 0.08333333333333333,
+      "returns_nothing": 0.0
+     },
+     "none": {
+      "n": 2,
+      "returns_something": 1.0,
+      "mean_results": 10.0
+     },
+     "all": {
+      "n": 8,
+      "top1": 0.5,
+      "top3": 0.5,
+      "top5": 0.5,
+      "top10": 0.75,
+      "mrr": 0.5347222222222222,
+      "returns_nothing": 0.0
+     }
+    },
+    "engram_any": {
+     "short": {
+      "n": 3,
+      "top1": 1.0,
+      "top3": 1.0,
+      "top5": 1.0,
+      "top10": 1.0,
+      "mrr": 1.0,
+      "returns_nothing": 0.0
+     },
+     "natural": {
+      "n": 3,
+      "top1": 0.0,
+      "top3": 0.0,
+      "top5": 0.0,
+      "top10": 0.0,
+      "mrr": 0.0,
+      "returns_nothing": 0.0
+     },
+     "paraphrase": {
+      "n": 2,
+      "top1": 0.0,
+      "top3": 0.0,
+      "top5": 0.0,
+      "top10": 0.0,
+      "mrr": 0.0,
+      "returns_nothing": 0.0
+     },
+     "none": {
+      "n": 2,
+      "returns_something": 1.0,
+      "mean_results": 10.0
+     },
+     "all": {
+      "n": 8,
+      "top1": 0.375,
+      "top3": 0.375,
+      "top5": 0.375,
+      "top10": 0.375,
+      "mrr": 0.375,
+      "returns_nothing": 0.0
+     }
+    },
+    "engram_default": {
+     "short": {
+      "n": 3,
+      "top1": 1.0,
+      "top3": 1.0,
+      "top5": 1.0,
+      "top10": 1.0,
+      "mrr": 1.0,
+      "returns_nothing": 0.0
+     },
+     "natural": {
+      "n": 3,
+      "top1": 0.0,
+      "top3": 0.0,
+      "top5": 0.0,
+      "top10": 0.0,
+      "mrr": 0.0,
+      "returns_nothing": 1.0
+     },
+     "paraphrase": {
+      "n": 2,
+      "top1": 0.0,
+      "top3": 0.0,
+      "top5": 0.0,
+      "top10": 0.0,
+      "mrr": 0.0,
+      "returns_nothing": 1.0
+     },
+     "none": {
+      "n": 2,
+      "returns_something": 0.0,
+      "mean_results": 0.0
+     },
+     "all": {
+      "n": 8,
+      "top1": 0.375,
+      "top3": 0.375,
+      "top5": 0.375,
+      "top10": 0.375,
+      "mrr": 0.375,
+      "returns_nothing": 0.625
+     }
+    }
+   },
+   "latency_ms": {
+    "omoikane": {
+     "n": 10,
+     "p50": 724.4824001099914,
+     "p95": 1061.4480000222102,
+     "mean": 738.4032500209287
+    },
+    "engram_clean": {
+     "n": 10,
+     "p50": 2155.019599944353,
+     "p95": 2500.3054999979213,
+     "mean": 2244.998800009489
+    },
+    "engram_any": {
+     "n": 10,
+     "p50": 2551.2142000952736,
+     "p95": 3227.5348000694066,
+     "mean": 2571.174860035535
+    },
+    "engram_default": {
+     "n": 10,
+     "p50": 2281.8080000579357,
+     "p95": 3240.8162999199703,
+     "mean": 2426.7836099723354
+    }
+   },
+   "recall": {
+    "short": {
+     "n": 3,
+     "injected_something": 1.0,
+     "right_note_injected": 1.0,
+     "memories_per_message": 1.6666666666666667,
+     "tokens_per_message": 141.0,
+     "tokens_when_injected": 141.0,
+     "tokens_p95": 170
+    },
+    "natural": {
+     "n": 3,
+     "injected_something": 1.0,
+     "right_note_injected": 0.6666666666666666,
+     "memories_per_message": 2.0,
+     "tokens_per_message": 158.0,
+     "tokens_when_injected": 158.0,
+     "tokens_p95": 167
+    },
+    "paraphrase": {
+     "n": 2,
+     "injected_something": 0.5,
+     "right_note_injected": 0.0,
+     "memories_per_message": 1.0,
+     "tokens_per_message": 85.0,
+     "tokens_when_injected": 170.0,
+     "tokens_p95": 170
+    },
+    "none": {
+     "n": 2,
+     "injected_something": 1.0,
+     "right_note_injected": null,
+     "memories_per_message": 2.0,
+     "tokens_per_message": 176.5,
+     "tokens_when_injected": 176.5,
+     "tokens_p95": 183
+    },
+    "all": {
+     "n": 10,
+     "injected_something": 0.9,
+     "right_note_injected": 0.625,
+     "memories_per_message": 1.7,
+     "tokens_per_message": 142.0,
+     "tokens_when_injected": 157.77777777777777,
+     "tokens_p95": 183
+    }
+   },
+   "recall_latency_ms": {
+    "p50": 761.9,
+    "p95": 1204.1
+   },
+   "per_question": {
+    "omoikane": [
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "cargo virtual workspace",
+      "top": [
+       "cargo-405faf291e",
+       "cargo-dec2128f04",
+       "tldr-ae4f6dfb3b"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "prometheus scrape_interval global",
+      "top": [
+       "prometheus-faab5c3064",
+       "kubernetes-20861d8f64",
+       "kubernetes-c16ec92b35"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "bat git diff",
+      "top": [
+       "bat-004a996347",
+       "syn-013065",
+       "bat-4170c254b1"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": 1,
+      "returned": 10,
+      "q": "How do I declare a separate group of dependencies for tests in Poetry?",
+      "top": [
+       "poetry-4b0dcd3b7b",
+       "syn-050946",
+       "poetry-cc401821a1"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": 3,
+      "returned": 10,
+      "q": "When is ripgrep not the right tool to use?",
+      "top": [
+       "ripgrep-e0b54d3ca2",
+       "ripgrep-f598ed12ed",
+       "ripgrep-193ba498b8"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": 1,
+      "returned": 10,
+      "q": "Does jj undo remove commit signatures after a push?",
+      "top": [
+       "jj-0c189f65a0",
+       "tldr-e05df66932",
+       "tldr-9439fc57c8"
+      ]
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 10,
+      "q": "Can the async runtime interrupt a job that hogs its worker thread?",
+      "top": [
+       "tokio-122097beb5",
+       "tokio-78e5ebc884",
+       "rust-book-4c7e5bbe38"
+      ]
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 10,
+      "q": "How can a file finder leave out one particular folder while still listing hidden entries?",
+      "top": [
+       "syn-006435",
+       "syn-030362",
+       "tldr-31a995cae6"
+      ]
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 10,
+      "q": "How do I set the rebalance timeout of a Kafka consumer group?",
+      "top": [
+       "tldr-8a5d6cdb44",
+       "syn-059338",
+       "kubernetes-29cf8045ff"
+      ]
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 10,
+      "q": "What is the default port of a PostgreSQL server?",
+      "top": [
+       "deno-f161c99b9b",
+       "tldr-83e09c8b0a",
+       "tldr-223c36200c"
+      ]
+     }
+    ],
+    "engram_clean": [
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "cargo virtual workspace",
+      "top": [
+       "cargo-405faf291e",
+       "cargo-dec2128f04",
+       "rust-book-eeda83b8a9"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "prometheus scrape_interval global",
+      "top": [
+       "prometheus-faab5c3064",
+       "kubernetes-20861d8f64",
+       "kubernetes-c16ec92b35"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": null,
+      "returned": 10,
+      "q": "bat git diff",
+      "top": [
+       "syn-003795",
+       "react-ad40fbe137",
+       "react-49bb5e452a"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": 1,
+      "returned": 10,
+      "q": "How do I declare a separate group of dependencies for tests in Poetry?",
+      "top": [
+       "poetry-4b0dcd3b7b",
+       "poetry-209f5ac0cd",
+       "syn-050946"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": 9,
+      "returned": 10,
+      "q": "When is ripgrep not the right tool to use?",
+      "top": [
+       "ripgrep-2a0f362386",
+       "ripgrep-e422ee363f",
+       "ripgrep-cfe5789b71"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": 1,
+      "returned": 10,
+      "q": "Does jj undo remove commit signatures after a push?",
+      "top": [
+       "jj-0c189f65a0",
+       "tldr-e05df66932",
+       "syn-029283"
+      ]
+     },
+     {
+      "type": "paraphrase",
+      "rank": 6,
+      "returned": 10,
+      "q": "Can the async runtime interrupt a job that hogs its worker thread?",
+      "top": [
+       "tokio-122097beb5",
+       "syn-010709",
+       "tldr-d2353c9184"
+      ]
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 10,
+      "q": "How can a file finder leave out one particular folder while still listing hidden entries?",
+      "top": [
+       "pip-b304fc1fde",
+       "tldr-31a995cae6",
+       "syn-006435"
+      ]
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 10,
+      "q": "How do I set the rebalance timeout of a Kafka consumer group?",
+      "top": [
+       "kubernetes-29cf8045ff",
+       "tldr-8a5d6cdb44",
+       "syn-059338"
+      ]
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 10,
+      "q": "What is the default port of a PostgreSQL server?",
+      "top": [
+       "deno-f161c99b9b",
+       "syn-018843",
+       "syn-057186"
+      ]
+     }
+    ],
+    "engram_any": [
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "cargo virtual workspace",
+      "top": [
+       "cargo-405faf291e",
+       "cargo-dec2128f04",
+       "rust-book-eeda83b8a9"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "prometheus scrape_interval global",
+      "top": [
+       "prometheus-faab5c3064",
+       "kubernetes-20861d8f64",
+       "prometheus-3494f2e192"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "bat git diff",
+      "top": [
+       "bat-004a996347",
+       "syn-013065",
+       "bat-823c058f5a"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": null,
+      "returned": 10,
+      "q": "How do I declare a separate group of dependencies for tests in Poetry?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": null,
+      "returned": 10,
+      "q": "When is ripgrep not the right tool to use?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": null,
+      "returned": 10,
+      "q": "Does jj undo remove commit signatures after a push?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 10,
+      "q": "Can the async runtime interrupt a job that hogs its worker thread?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 10,
+      "q": "How can a file finder leave out one particular folder while still listing hidden entries?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 10,
+      "q": "How do I set the rebalance timeout of a Kafka consumer group?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 10,
+      "q": "What is the default port of a PostgreSQL server?",
+      "top": [
+       "syn-065564",
+       "syn-065563",
+       "syn-065562"
+      ]
+     }
+    ],
+    "engram_default": [
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "cargo virtual workspace",
+      "top": [
+       "cargo-405faf291e",
+       "cargo-dec2128f04",
+       "uv-01c4c2a17d"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 1,
+      "q": "prometheus scrape_interval global",
+      "top": [
+       "prometheus-faab5c3064"
+      ]
+     },
+     {
+      "type": "short",
+      "rank": 1,
+      "returned": 10,
+      "q": "bat git diff",
+      "top": [
+       "bat-004a996347",
+       "syn-013065",
+       "bat-823c058f5a"
+      ]
+     },
+     {
+      "type": "natural",
+      "rank": null,
+      "returned": 0,
+      "q": "How do I declare a separate group of dependencies for tests in Poetry?",
+      "top": []
+     },
+     {
+      "type": "natural",
+      "rank": null,
+      "returned": 0,
+      "q": "When is ripgrep not the right tool to use?",
+      "top": []
+     },
+     {
+      "type": "natural",
+      "rank": null,
+      "returned": 0,
+      "q": "Does jj undo remove commit signatures after a push?",
+      "top": []
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 0,
+      "q": "Can the async runtime interrupt a job that hogs its worker thread?",
+      "top": []
+     },
+     {
+      "type": "paraphrase",
+      "rank": null,
+      "returned": 0,
+      "q": "How can a file finder leave out one particular folder while still listing hidden entries?",
+      "top": []
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 0,
+      "q": "How do I set the rebalance timeout of a Kafka consumer group?",
+      "top": []
+     },
+     {
+      "type": "none",
+      "rank": null,
+      "returned": 0,
+      "q": "What is the default port of a PostgreSQL server?",
+      "top": []
+     }
+    ]
+   },
+   "recall_per_question": [
+    {
+     "q": "cargo virtual workspace",
+     "type": "short",
+     "ms": 680.7,
+     "injected": 2,
+     "right": true,
+     "chars": 621,
+     "tokens": 156
+    },
+    {
+     "q": "prometheus scrape_interval global",
+     "type": "short",
+     "ms": 542.8,
+     "injected": 2,
+     "right": true,
+     "chars": 680,
+     "tokens": 170
+    },
+    {
+     "q": "bat git diff",
+     "type": "short",
+     "ms": 605.4,
+     "injected": 1,
+     "right": true,
+     "chars": 386,
+     "tokens": 97
+    },
+    {
+     "q": "How do I declare a separate group of dependencies for tests in Poetry?",
+     "type": "natural",
+     "ms": 744.4,
+     "injected": 2,
+     "right": true,
+     "chars": 665,
+     "tokens": 167
+    },
+    {
+     "q": "When is ripgrep not the right tool to use?",
+     "type": "natural",
+     "ms": 1090.4,
+     "injected": 2,
+     "right": false,
+     "chars": 648,
+     "tokens": 162
+    },
+    {
+     "q": "Does jj undo remove commit signatures after a push?",
+     "type": "natural",
+     "ms": 942.6,
+     "injected": 2,
+     "right": true,
+     "chars": 580,
+     "tokens": 145
+    },
+    {
+     "q": "Can the async runtime interrupt a job that hogs its worker thread?",
+     "type": "paraphrase",
+     "ms": 761.9,
+     "injected": 2,
+     "right": false,
+     "chars": 680,
+     "tokens": 170
+    },
+    {
+     "q": "How can a file finder leave out one particular folder while still listing hidden entries?",
+     "type": "paraphrase",
+     "ms": 1204.1,
+     "injected": 0,
+     "right": false,
+     "chars": 0,
+     "tokens": 0
+    },
+    {
+     "q": "How do I set the rebalance timeout of a Kafka consumer group?",
+     "type": "none",
+     "ms": 794.0,
+     "injected": 2,
+     "right": null,
+     "chars": 730,
+     "tokens": 183
+    },
+    {
+     "q": "What is the default port of a PostgreSQL server?",
+     "type": "none",
+     "ms": 906.6,
+     "injected": 2,
+     "right": null,
+     "chars": 680,
+     "tokens": 170
+    }
+   ]
+  }
+ ],
+ "untouched": "NO: {\"~/.omoikane/omoikane.db\": [1793448591866089200, 1793449758889615100], \"~/.engram/engram.db\": [null, null]}",
+ "seconds": 790
+}
