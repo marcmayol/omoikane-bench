@@ -1,0 +1,254 @@
+# Blind question set 1 for the Omoikane vs engram memory benchmark.
+# Written by an AI agent (Claude, model claude-opus-5-5, via Claude Code) on 2026-10-31,
+# without seeing Omoikane, engram, run.py, RESULTS.md or results/. See AUTOR.md.
+# Format: type<TAB>note id (or - for none)<TAB>question
+natural	bat-004a996347	Is there a separate tool in bat-extras for viewing git diffs with syntax highlighting?
+paraphrase	bat-49d386c3aa	Which pattern-engine flag must be switched on when embedding the cat clone's pretty printer in my own Rust program?
+paraphrase	bat-a20030f76b	When piping text into the cat clone, how does it guess which language to colorize?
+short	bat-fcb171a34a	alias cat to bat paging
+natural	cargo-0ccfd352f2	When should I use the min-opt-level hint in Cargo?
+paraphrase	cargo-17b3982c7a	Cargo: why can't swapping in an on-disk checkout let me try out an extra library my package relies on?
+natural	cargo-21f46a4d5a	Does cargo's build timings report give machine-readable data?
+short	cargo-2fa0c9941f	artifact dependency environment variables
+paraphrase	cargo-38ab8674ef	What does Rust's package manager do with the part after the + sign in a semver number?
+natural	cargo-4d65404671	Can an inherited workspace dependency in Cargo also set its own version key?
+paraphrase	cargo-577d898a90	What identification string does Rust's package manager send with its HTTP calls to a registry?
+natural	cargo-5ff877d7d3	How can I put deprecations behind a Cargo feature so users opt in before a major release?
+paraphrase	cargo-80646d2306	Does Rust's package manager honor my OpenSSH client settings file when cloning repos?
+paraphrase	cargo-9021aea7d4	Rust's package manager gets both an entity tag and a modification date from the index; which one does it use to ask whether its stored copy is still fresh?
+short	cargo-a07aad6936	cargo paseto credential provider
+natural	cargo-ada0a78bb8	Is OUT_DIR cleaned between builds when a build script runs?
+natural	cargo-b820ed17f1	How do I list the cfg values available for another target like 64-bit Windows?
+paraphrase	cargo-c62b073d68	Why are some edits that could in theory stop downstream code compiling still labeled non-major by Rust's versioning rules?
+paraphrase	cargo-d6770d353c	On crates.io, can a co-maintainer who isn't a team invite or drop other maintainers?
+paraphrase	cargo-e4c1f0031d	Is it semver-major if my crate starts needing the full standard lib after previously working on bare-metal targets?
+short	cargo-f2d7f213de	package id spec qualify version
+natural	fastapi-04bf81c293	How do I add descriptions to the tags shown in FastAPI's docs UI?
+short	fastapi-1d443d4f55	fastapi one session per request
+paraphrase	fastapi-2da733d82d	FastAPI: what's the idea behind pushing pieces of a response out as soon as each one is produced?
+natural	fastapi-3ca4572e3a	What are typical use cases for streaming JSON Lines from FastAPI?
+paraphrase	fastapi-4d4454d52a	In FastAPI, why is reading a big machine-learning weights blob at import time bad for quick unit checks?
+natural	fastapi-5a3d1e4187	Can FastAPI take the endpoint description from the function docstring?
+paraphrase	fastapi-6851fe3555	Why does FastAPI's auth tutorial suggest namespacing the user identifier inside the signed credential with a type label?
+paraphrase	fastapi-76f521e0c2	Which network interface does FastAPI's serve-for-real command listen on out of the box?
+short	fastapi-8538db2a33	HeroCreate response_model
+paraphrase	fastapi-928c445560	How do I get the guided tour of the FastAPI editor plugin in VS Code?
+paraphrase	fastapi-9d3435e999	Why should an API keep separate schemas for incoming, outgoing and stored user records?
+short	fastapi-a983b36e5f	checker.fixed_content dependency
+paraphrase	fastapi-b48642e2d2	Why can performance charts that pit the ASGI server, its toolkit and FastAPI against each other be misleading?
+natural	fastapi-bcd0d7c322	In FastAPI's multi-file app example, which module holds the items endpoints and what prefix do they get?
+natural	fastapi-c6436cd114	How does FastAPI use __call__ on a class instance as a dependency?
+paraphrase	fastapi-d409a779ba	When generator-style injectables rely on each other, does FastAPI tear them down in the right sequence?
+natural	fastapi-efc2f231cc	Is the OpenAPI-specific examples field in FastAPI a list or a dict?
+natural	fastapi-fb337afc0d	Who shuts down the meter provider when using FastAPI's OpenTelemetry integration?
+short	fd-4161b65d3f	fd alternative to find
+paraphrase	fd-9e8c8aba2a	What happens if I give the fast file finder only one word?
+natural	fd-fa4acba210	What's the difference between fd -x and fd -X?
+natural	fzf-38cfb3b32d	How can I toggle between two modes in fzf with a single key binding?
+natural	fzf-70a69659e8	How do I post-process the output of a custom fzf completion function?
+paraphrase	fzf-dd69de70c3	Why shouldn't I put a syntax-highlighting side pane into the fuzzy picker's global default flags?
+short	jj-0975d9cae5	jj b c bookmark shortcut
+natural	jj-17ebda9273	Are color labels kept when a jj template value is converted to ByteStringify?
+paraphrase	jj-2b0acd166a	When documenting a flag in jj's source, should the one-sentence summary finish with punctuation?
+natural	jj-39a2e4232b	In jj log templates, what type is self?
+short	jj-43c28ee6d8	builtin_immutable_heads default set
+paraphrase	jj-54551ed413	Why did the jj proposal for reconciling split-up versions of one revision target an arbitrary count rather than just a pair?
+paraphrase	jj-5ebc12e212	Why do third-party graphical frontends for Jujutsu end up copying code from the command-line crate?
+short	jj-6a2d5435fa	jj gentoo GURU
+natural	jj-76c0f38c4b	Does jj automatically track new files I add to the working copy?
+paraphrase	jj-88d2e52b98	How can jj hand extra per-upload flags to a hosting service such as GitLab?
+paraphrase	jj-95280d8b16	What earlier tools inspired the proposed Jujutsu subcommand that executes a script across many revisions?
+natural	jj-a243826520	What can go wrong when a managed jj config stops being approved after a fetch?
+paraphrase	jj-b2c4287678	After syncing with the other VCS, jj discards revisions that vanished from its history. How do I keep them?
+natural	jj-c05db9fd15	When several change ids are divergent, does the proposed jj resolve command handle all of them in one run?
+short	jj-ceb54938d7	jj run non-goals
+paraphrase	jj-de9e5ac262	Does the Jujutsu team collapse each contribution into a single revision when landing it?
+natural	jj-e84b052eb3	Why does jj say it has no evil merges?
+short	jj-f6af2736f5	diffedit3 web-based alternative
+paraphrase	pip-03a438b4fe	What's the rule of thumb for whether pip maintainers should ask an issue reporter for extra details?
+paraphrase	pip-20519d6129	Can a folder of prebuilt pip packages made on one machine be reused on a different OS?
+natural	pip-2df3f82d13	Why does pip have to download distribution files while resolving dependencies?
+short	pip-4598d19d64	pip secure installs
+paraphrase	pip-59c63d819d	Under what circumstances does the pip team shut a ticket in its tracker?
+natural	pip-737ed6a505	Which PEP 517 hook does pip call to build a wheel?
+paraphrase	pip-8adc168a04	Does pip aim to become an all-in-one dev suite?
+natural	pip-a25318d3c8	Can pip's hash-checking mode replace running a private index server?
+short	pip-b1841651d1	pip interrupt backtracking ctrl+c
+short	pip-c171884f71	pip origin.json cache
+natural	pip-d53c99de3e	What does pip do if the build backend doesn't provide prepare_metadata_for_build_wheel?
+short	pip-edc6030432	pip disable dependency resolution
+short	pnpm-0737b33ec8	pnpm pack dry-run
+natural	pnpm-1cf22d0533	What's the difference between link: and file: directory dependencies in pnpm?
+short	pnpm-2c5e877066	pnpm default catalog defined multiple times
+paraphrase	pnpm-39b1aa73ff	In pnpm, does it matter whether flags come before or after the task I'm launching?
+short	pnpm-45e26a9eb6	npm: protocol registry routing
+paraphrase	pnpm-5690b8664f	When does pnpm delete leftover folders from globally installed tools that nothing points to anymore?
+paraphrase	pnpm-604ffb9593	How can I stop teammates from installing with npm or yarn in a pnpm repo?
+natural	pnpm-704d399d15	In a pnpm workspace with Python projects, how do I turn off the workspace default dependency groups for one project?
+paraphrase	pnpm-7960a0d0af	Is there a pnpm command that repairs malformed fields in the manifest automatically?
+natural	pnpm-8813fe48d7	What should I check about the URL when pnpm fails with ERR_PNPM_TARBALL_INTEGRITY?
+paraphrase	pnpm-96ae62e5a1	How does a pnpm job that writes nothing to disk, like a linter, get its results reused?
+paraphrase	pnpm-a1501519b6	How can I cap pnpm so an old support line only ever gets bugfix-level version increments?
+natural	pnpm-adf9100eaf	Why does pnpm rebuild from a workspace subdirectory fail with ERR_PNPM_SCRIPT_OVERRIDE_IN_WORKSPACE_ROOT?
+short	pnpm-b75a41e847	pnpm remove from PATH
+natural	pnpm-c67c25c0b2	Are private packages checked against the registry on their first release with pnpm version -r?
+natural	pnpm-d82e888b33	Does pnpm deploy run the prepare script of the deployed project?
+paraphrase	pnpm-e7d91e9cec	Where does pnpm store its user-wide preferences on a Mac?
+paraphrase	pnpm-f05dee7f8b	Why can my pnpm tasks call CLIs from local deps by bare name?
+natural	pnpm-fd38a0952d	Does pnpm's python.constraints setting apply to build-backend dependencies?
+short	poetry-0b12ff3ac0	poetry-install pre-commit hook
+paraphrase	poetry-193eff0eb6	Poetry: when one library is set to come from an internal mirror, are the libraries it pulls in looked up there too?
+short	poetry-23cf4e73e9	poetry area/docs label
+natural	poetry-324e405f2d	If a tool.poetry.scripts entry is a plain string, what script type does Poetry assume?
+natural	poetry-40d304da74	How do I activate a Poetry virtual environment without leaving my current shell?
+short	poetry-4bffef7919	poetry add markers option
+paraphrase	poetry-60b42cb386	Why doesn't Poetry give me the newest releases when a pinned snapshot file already exists?
+short	poetry-6eb945e62d	poetry suggest enhancement issue template
+paraphrase	poetry-796c463821	Why can't I look up packages from the Poetry command line anymore?
+paraphrase	poetry-83712dff51	How do I undo Poetry's pinned interpreter choice and return to the usual behavior?
+paraphrase	poetry-94ef759762	Should I put upper bounds on build requirements when compiling C extensions with Poetry?
+natural	poetry-a5319269d5	Why is dependency resolution slow with a PEP 503 source that has no checksums in its file URLs?
+paraphrase	poetry-b3a3cfd2a1	When is it handy to mark a slow package index in Poetry as only a fallback?
+natural	poetry-bb1261cd76	What happens if I remove the currently activated Poetry virtualenv?
+paraphrase	poetry-caa8d42272	With the PEP 621 table, how do I let Poetry compute the release number later instead of hardcoding it?
+natural	poetry-d97f7477bd	Does poetry source show include PyPI?
+short	poetry-ec46f0040f	poetry python executable path mypy
+paraphrase	poetry-f60d6beb67	Can I package my Poetry project with something other than poetry-core, like hatchling?
+natural	prometheus-025a547994	In the OpenMetrics text format, where does the start timestamp go relative to exemplars in a classic histogram sample?
+natural	prometheus-162b4309ef	How long after restarting Prometheus do node exporter metrics show up in the expression browser?
+paraphrase	prometheus-23095856d9	How were precomputed percentiles and bucketed distributions originally squeezed into plain float series?
+short	prometheus-33e0b68857	prometheus basic auth 401 curl
+natural	prometheus-42ebbeca9a	Does the Prometheus protobuf format encode native and classic histograms in the same message?
+short	prometheus-4fe657e12b	alertmanager glossary
+natural	prometheus-592fa5ad03	Must other client libraries follow the Go library's strategy for limiting native histogram buckets?
+natural	prometheus-68a0aaa7cb	In the OpenMetrics text exposition, are native histogram bucket values absolute counts or deltas?
+paraphrase	prometheus-7ade18ceae	How wrong can the p95 figure be when every call lands in a single exponential bin?
+paraphrase	prometheus-8619af52e8	How fine-grained are sample clocks in Prometheus versus Influx?
+short	prometheus-938c09ef2b	query blackbox exporter curl target module
+natural	prometheus-a7bac44591	How does PromQL treat missing buckets when adding two native histograms?
+natural	prometheus-b5ff9a5fed	Does Prometheus 3.0 change how quantile label values are formatted?
+short	prometheus-c492cdd906	gaugehistogram start timestamp
+paraphrase	prometheus-d0c6c74e49	Can Prometheus query historical samples back out of Kafka, or only ship them there?
+paraphrase	prometheus-dc8654a8e7	Which competing tool in the Prometheus comparisons can run legacy Nagios checks?
+natural	prometheus-e3207e690c	When must a Prometheus remote write receiver not return a 2xx status?
+short	prometheus-ec78a22127	metric name underscore escaping
+natural	prometheus-fe2175c74d	Can I enforce the legacy metric name character set with Remote Write 2.0?
+paraphrase	ripgrep-1b47a02ae1	What's the story behind the first syllable of ripgrep?
+natural	ripgrep-35eeca4b6f	What was ripgrep called before its first public release?
+paraphrase	ripgrep-5442094725	With rg, how do I look inside a folder that git skips without un-ignoring it in version control?
+natural	ripgrep-74b9620059	Why does ripgrep print backslash paths under Git Bash on Windows?
+natural	ripgrep-9dfb9fe874	Is rg foo the same as rg foo ./?
+short	ripgrep-c41663cc9c	ripgrep haiku install
+natural	ripgrep-d6c9d110aa	Does ripgrep support true color in cmd on Windows versions before 10?
+natural	ripgrep-f5d6a8afb0	Is the snap package a recommended way to install ripgrep on Ubuntu?
+natural	rust-book-07b61f8bd1	What does the take method limit in the Rust book's graceful shutdown demo, and which trait defines it?
+paraphrase	rust-book-188463354a	Does Rust's std map each spawned unit onto its own kernel-level worker, or use green scheduling?
+paraphrase	rust-book-2616620f93	How do I tally repeated tokens in a string with a dictionary-like collection in Rust?
+paraphrase	rust-book-30945efb25	In Rust, can I unpack a record into identically named bindings without writing each one twice?
+short	rust-book-3d4577c9f2	rust book /sleep slow request
+natural	rust-book-5cf2a1cdea	What's the difference between static and dynamic dispatch in Rust?
+paraphrase	rust-book-8438f25490	What are the ways a Rust app can end up crashing irrecoverably?
+paraphrase	rust-book-89b5bbbb5a	Why can Rust's inline lambdas skip declaring their parameter types while regular fns must spell them out?
+paraphrase	rust-book-972fb5adc3	What's the benefit of naming fixed magic numbers at the top level in Rust?
+paraphrase	rust-book-a5e81aa6fa	Will Rust accept 1 as truthy in a conditional, like JS does?
+short	rust-book-afaaee2cfd	minigrep search library crate
+natural	rust-book-c29efa4fd0	Can I skip chapter 2 of the Rust book?
+natural	rust-book-dba160bae8	Why can't the State trait in the Rust book have default implementations that return self?
+paraphrase	rust-book-e3c9eafd84	Will Rust ever turn a shared borrow into an exclusive one automatically?
+natural	rust-book-f055e5e7b8	What alternatives to a thread pool does the Rust book mention for improving web server throughput?
+natural	rust-book-fbbacb1146	Does exposing a Rust function to C with extern need an unsafe block?
+short	rust-by-example-063e6a47d3	macro designators ident tt
+natural	rust-by-example-1c3de7ac51	Can a trait with no methods be used as a bound in Rust?
+paraphrase	rust-by-example-27c35755d0	Is how long a loan stays alive in Rust the same as the block where it's visible?
+natural	rust-by-example-31ca847b4f	Why do I usually need a type annotation when calling into() in Rust?
+short	rust-by-example-51be203e51	fmt Debug vs Display
+paraphrase	rust-by-example-5f705f657f	Can a reference that outlives another be used where the briefer one is expected?
+natural	rust-by-example-6aa460fe38	When should I use a where clause instead of inline trait bounds?
+natural	rust-by-example-7ab84a73c5	Can asm! take multiple template strings in Rust?
+paraphrase	rust-by-example-888ed118a6	Which set operation in Rust returns items that are in exactly one of two collections?
+short	rust-by-example-96b981052d	rust 0o octal literal prefix
+natural	rust-by-example-a9f0625d37	Why does Rust by Example's read_lines use BufReader and return an iterator?
+natural	rust-by-example-b4c43ea1b4	Should I use panic or unimplemented for functions I haven't written yet?
+short	rust-by-example-bf7ffed213	cargo test --doc
+short	rust-by-example-d0e4d4b46e	Path vs PathBuf
+short	rust-by-example-d6ca48cdd6	rust type alias UpperCamelCase
+paraphrase	rust-by-example-e84315c655	What qualities should a hand-rolled failure enum have in Rust, like being comparable and carrying context?
+natural	rust-by-example-f1b817a8a7	Why do I need move and impl Trait to return a closure from a function?
+short	rust-by-example-fd06ab07ff	rust string literal escape quote backslash
+paraphrase	tokio-06287f94f9	Which runtime function idea came out of corridor chats at the first Tokio conference?
+paraphrase	tokio-11269101cb	What did Tokio 0.3 ship to emulate Linux's readiness polling interface on Windows?
+paraphrase	tokio-180a82914f	What did the author of the Tokio-blog ORM conclude about how far apart relational and schemaless data libraries really are?
+natural	tokio-2925ffe1ad	Why do general-purpose schedulers avoid the per-processor run queue model used by Seastar?
+short	tokio-3bf775438b	tokio-compat-02 incremental upgrade
+paraphrase	tokio-4db0dc825a	Will the young Rust ORM keep changing its interface incompatibly in its pre-1.0 versions?
+natural	tokio-5808413e98	Can I use async/await syntax to define a Stream, or what crate helps?
+paraphrase	tokio-68d98212e7	Why could a task that keeps getting ready input hog the executor and starve others in Tokio?
+natural	tokio-78e5ebc884	Are tokio::fs operations truly asynchronous compared to tokio-uring?
+paraphrase	tokio-88a23c1ec8	In the Redis clone tutorial's frame writer, why force out queued output at the end?
+short	tokio-95e44353ef	topcoat 0.8 read signal while rendering
+natural	tokio-a26efcfa87	Why does the Tokio author still push for a batteries-included Rust web framework now that LLMs write code?
+natural	tokio-aff09bd975	Was Tokio 0.1 considered production ready?
+paraphrase	tokio-b83a1da654	What are the three steps to cleanly stopping an async Tokio app?
+natural	tokio-c5b0a825bd	Why does tokio::select! pick branches randomly inside a loop?
+paraphrase	tokio-d40aaf4431	Why did Toasty end up reasoning about statements itself even on Postgres?
+paraphrase	tokio-e4c3db01d4	What does the TokioConf write-up say you get from in-person events that you can't get from online collaboration?
+short	tokio-f039a386e9	select! else branch channels closed
+natural	vite-01d827c9f4	How do I fix the Vite HMR websocket when the dev server is behind a reverse proxy?
+natural	vite-0bfc7042e5	Which earlier tools inspired Vite's dependency pre-bundling and plugin API?
+short	vite-1b163dcfd0	vite devtools option
+paraphrase	vite-27c17b7f2d	What can I use to find which transform step is slowing down my Vite dev server?
+natural	vite-3853639835	Why does Vite pre-bundle lodash-es?
+paraphrase	vite-482f65f999	How does Vite's dev mode differ from tools that package the whole app up front in what the page receives?
+short	vite-569a32d54a	vite build --mode staging
+natural	vite-6e872de383	Can I produce several Rolldown outputs with build-only plugins in a Vite build?
+paraphrase	vite-78f96a2ea5	If client-exposed variables in Vite can't hold secret tokens, where does the guide suggest keeping them for real deployments?
+paraphrase	vite-8c91320f8c	Why set the runtime mode variable on the command line instead of in a dotfile with Vite?
+paraphrase	vite-977c3b4599	How can I silence specific noisy messages that Vite prints?
+short	vite-a6b5059f2d	createServerHotChannel
+short	vite-b6effefaf0	vite out-of-root dependencies monorepo
+natural	vite-c04ef3ead6	What replaces the esbuild.drop option now that Vite minifies JavaScript with Oxc?
+short	vite-cc3892267e	audit vite plugins
+short	vite-d5f4251aed	builder.buildApp parallel environments
+natural	vite-e17e16e44a	Can I call Vite's createServer and build in the same Node process?
+natural	vite-ee3f52abc1	What if I removed @rollup/plugin-commonjs while trying dependency optimization at build time in Vite?
+natural	vite-fd3573e8d6	Why do .wasm imports in Vite SSR builds only work on Node-compatible runtimes?
+none	-	Which flag makes cargo publish skip the verification build of the packaged crate?
+none	-	What is the maximum length of a crate name on crates.io?
+none	-	How do I sign jj commits with a YubiKey over PIV?
+none	-	What is the default retention time of Prometheus local storage?
+none	-	Can Prometheus scrape targets through a SOCKS5 proxy?
+none	-	What's the default value of ripgrep's --max-filesize option?
+none	-	How do I build a Chrome extension with manifest v3 using Vite?
+none	-	Can the Vite dev server serve over HTTP/3?
+none	-	How do I limit pip's download speed during an install?
+none	-	Does fd follow Windows junction points when searching?
+none	-	How do I increase the keep-alive timeout of Uvicorn when serving a FastAPI app?
+none	-	Can bat syntax-highlight Jupyter notebook files?
+none	-	How many worker threads does Tokio's multi-thread runtime start by default?
+none	-	How do I make pnpm use Yarn Plug'n'Play resolution?
+none	-	How do I use portable SIMD types in Rust?
+none	-	Can pip uninstall automatically remove orphaned dependencies?
+none	-	How do I make Poetry go through a SOCKS proxy?
+none	-	How do I add a GraphQL endpoint with subscriptions to a FastAPI app?
+none	-	How do I write a Docker healthcheck endpoint for a FastAPI service?
+none	-	What port does the Mini-Redis server from the Tokio tutorial listen on?
+none	-	How do I squash the last three commits with an interactive git rebase?
+none	-	How do I configure webpack splitChunks to put vendor code in its own bundle?
+none	-	How do I declare a GraphQL schema with Apollo Server?
+none	-	How do I reorder changesets with Mercurial histedit?
+none	-	How do I ship logs to Grafana Loki with Promtail?
+none	-	How do I write a HEALTHCHECK instruction in a Dockerfile?
+none	-	How do I avoid N+1 queries with Django's select_related?
+none	-	How do I set the transaction isolation level in PostgreSQL?
+none	-	How do I enable vi keys in tmux copy mode?
+none	-	How do I configure CoreDNS to forward queries to an upstream resolver?
+none	-	How do I debounce a search input with useEffect in React?
+none	-	How do I write a systemd timer that runs a script every hour?
+none	-	How do I rate limit requests in nginx with limit_req?
+none	-	How do I tune the G1 garbage collector pause time target on the JVM?
+none	-	How do I store Terraform remote state in S3?
+none	-	How do I configure a Kubernetes HorizontalPodAutoscaler to scale on CPU usage?
+none	-	How do I set Black's line length in pyproject.toml?
+none	-	How do I create a materialized view in ClickHouse?
+none	-	How do I cancel a goroutine with context.WithTimeout in Go?
+none	-	How do I make a Kotlin coroutine cancellable during blocking IO?
