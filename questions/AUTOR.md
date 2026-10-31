@@ -7,8 +7,8 @@
 ## How the notes were chosen
 
 1. Sorted the 3,000 note ids and took one of every 14 (offset 0): 215 notes, which follows the share of each source.
-2. Read every picked note. When nothing concrete could be asked, or when another note answered the same thing just as well, it moved to the next id in order (id + 1, or + 2). That happened 26 times.
-3. Two extra notes (one Rust Book, one Cargo) were taken the same way to reach 210 answerable questions. Result: one question per note, never two on the same one.
+2. Read every picked note. When nothing concrete could be asked, or when another note answered the same thing just as well, it moved to the next id in order (id + 1, or + 2); about two dozen notes were swapped this way and a few were dropped with no swap.
+3. One extra Rust Book note (taken from a second stride over that source) brought the total to 210 answerable questions. Result: one question per note, never two on the same one.
 
 Per source: pnpm 19, Prometheus 19, Vite 19, FastAPI 18, jj 18, Poetry 18, Rust by Example 18, Tokio 18, Cargo 17, Rust Book 16, pip 12, ripgrep 8, bat 4, fd 3, fzf 3.
 
