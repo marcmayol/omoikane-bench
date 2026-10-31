@@ -22,7 +22,6 @@ import os
 import platform
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import tarfile
@@ -37,6 +36,7 @@ import build_corpus
 ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "tools"
 WORK = ROOT / "work"
+LABEL = {"Windows": "windows", "Darwin": "macos"}.get(platform.system(), platform.system().lower())
 RESULTS = ROOT / "results"
 QUESTIONS = ROOT / "questions"
 
@@ -112,7 +112,8 @@ def dir_size(path: Path) -> int:
 
 def machine() -> dict:
     info = {
-        "hostname": socket.gethostname(),
+        # A label, not the hostname: results get published and a hostname says more than needed.
+        "label": LABEL,
         "os": platform.platform(),
         "arch": platform.machine(),
         "python": platform.python_version(),
@@ -290,8 +291,9 @@ def guard_files() -> dict:
     """The user's own stores, to show at the end that the benchmark did not touch them."""
     home = Path.home()
     out = {}
-    for p in [home / ".omoikane" / "omoikane.db", home / ".engram" / "engram.db"]:
-        out[str(p)] = p.stat().st_mtime_ns if p.exists() else None
+    for rel in [".omoikane/omoikane.db", ".engram/engram.db"]:
+        p = home / rel
+        out["~/" + rel] = p.stat().st_mtime_ns if p.exists() else None
     return out
 
 
@@ -599,7 +601,7 @@ def render(results: list[dict]) -> str:
            "it is unfair to one side is in the [README](README.md#what-is-measured).", ""]
     for r in results:
         m = r["machine"]
-        out += [f"## {r['date']} · {m['hostname']}", ""]
+        out += [f"## {r['date']} · {m.get('label') or m.get('hostname')}", ""]
         if r.get("smoke_only"):
             out += ["> **Smoke test only.** These numbers come from `questions/smoke.tsv`, 10 questions written by the",
                     "> person who built the harness to check that it works. They are not the benchmark and say nothing",
@@ -653,7 +655,11 @@ def render(results: list[dict]) -> str:
             rl = sc["recall_latency_ms"]
             out += ["", "(In «every message», the right note is counted over the answerable ones.)",
                     "", f"Recall latency: P50 {rl['p50']:.0f} ms, P95 {rl['p95']:.0f} ms.", ""]
-        if r.get("untouched"):
+        if r.get("untouched", "").startswith("NO"):
+            out += [f"The user's own stores changed during the run: {r['untouched']}. The benchmark points both systems at its own "
+                    "folder (`OMOIKANE_DB`, `OMOIKANE_HOME`, `ENGRAM_DATA_DIR`), so this comes from something else writing to them at "
+                    "the same time, such as an agent session with Omoikane open. Run with no agent open to get a clean check.", ""]
+        elif r.get("untouched"):
             out += [f"The user's own stores were not touched: {r['untouched']}.", ""]
     return "\n".join(out) + "\n"
 
@@ -669,6 +675,7 @@ def write_report():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--label", help="a name for this machine in the results (default: the OS, e.g. windows or linux)")
     ap.add_argument("--quick", action="store_true", help="3,000 and 10,000 memories only, 2 timing rounds")
     ap.add_argument("--scales", help="comma-separated memory counts (default 3000,10000,100000)")
     ap.add_argument("--reps", type=int, help="timing rounds over the questions (default 3; quick 2)")
@@ -679,7 +686,9 @@ def main():
     ap.add_argument("--work", type=Path, help="where the databases go (default: work/ here). Put it on an SSD: on a hard disk "
                     "both systems are several times slower and the numbers measure the disk")
     a = ap.parse_args()
-    global WORK
+    global WORK, LABEL
+    if a.label:
+        LABEL = a.label
     if a.work:
         WORK = a.work.resolve() / "omoikane-bench-work"
     if a.report:
@@ -732,7 +741,7 @@ def main():
         "seconds": round((dt.datetime.now() - started).total_seconds()),
     }
     RESULTS.mkdir(exist_ok=True)
-    host = re.sub(r"[^A-Za-z0-9_-]+", "-", result["machine"]["hostname"]).lower()
+    host = re.sub(r"[^A-Za-z0-9_-]+", "-", result["machine"]["label"]).lower()
     stem = f"{started:%Y-%m-%d}-{host}{'-smoke' if smoke_only else ''}"
     out, k = RESULTS / f"{stem}.json", 2
     while out.exists():  # several runs the same day keep their own file
