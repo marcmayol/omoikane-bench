@@ -551,7 +551,7 @@ def run_scale(n: int, tools: dict, qs: list[dict], reps: int, systems: list[str]
     for i, q in enumerate(qs):
         ms, ctx = recall(q["q"], i, tools, sdir, rdb)
         ids = [next((v for k2, v in by_prefix.items() if k2.startswith(p)), None) for p in RECALL_ID.findall(ctx)]
-        rec.append({"type": q["type"], "ms": ms, "injected": len(ids), "right": q["note"] in ids if q["note"] else None,
+        rec.append({"q": q["q"], "type": q["type"], "ms": round(ms, 1), "injected": len(ids), "right": q["note"] in ids if q["note"] else None,
                     "chars": len(ctx), "tokens": math.ceil(len(ctx) / 4)})
     recall_stats = {}
     for t in TYPES + ["all"]:
@@ -583,6 +583,7 @@ def run_scale(n: int, tools: dict, qs: list[dict], reps: int, systems: list[str]
         "recall": recall_stats,
         "recall_latency_ms": {"p50": percentile([r["ms"] for r in rec], 50), "p95": percentile([r["ms"] for r in rec], 95)},
         "per_question": {s: hits[s] for s in systems},
+        "recall_per_question": rec,
     }
 
 
