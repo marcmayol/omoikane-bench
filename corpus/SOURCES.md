@@ -34,12 +34,12 @@ file it came from (`path`).
 | core | pnpm | [pnpm/pnpm.io](https://github.com/pnpm/pnpm.io) | [`33eb5be7cdda`](https://github.com/pnpm/pnpm.io/tree/33eb5be7cdda22b7906fb0482b6968ef56dff942) | MIT | `docs/**.md` | 260 |
 | core | Jujutsu (jj) | [jj-vcs/jj](https://github.com/jj-vcs/jj) | [`f5b5be1f408b`](https://github.com/jj-vcs/jj/tree/f5b5be1f408b8772d5025d25afdf5127186931c4) | Apache-2.0 | `docs/*.md`, `docs/design/*.md` except `docs/code-of-conduct.md`, `docs/governance/**` | 260 |
 | extra | tldr | [tldr-pages/tldr](https://github.com/tldr-pages/tldr) | [`aa58737e8910`](https://github.com/tldr-pages/tldr/tree/aa58737e8910c4c586c7c6d4fecf579e5eb9f5cb) | CC-BY-4.0 | `pages/*/*.md` | 6840 |
-| extra | Deno | [denoland/docs](https://github.com/denoland/docs) | [`74beb7585f7e`](https://github.com/denoland/docs/tree/74beb7585f7e798fe0bc8d867295bff23fc2e38e) | MIT | `**.md`, `**.mdx` except `404/**`, `README.md` | 2812 |
+| extra | Deno | [denoland/docs](https://github.com/denoland/docs) | [`74beb7585f7e`](https://github.com/denoland/docs/tree/74beb7585f7e798fe0bc8d867295bff23fc2e38e) | MIT | `**.md`, `**.mdx` except `404/**`, `README.md` | 2811 |
 | extra | React | [reactjs/react.dev](https://github.com/reactjs/react.dev) | [`0821e7d9428a`](https://github.com/reactjs/react.dev/tree/0821e7d9428a6c58c922765b891bbffba9ed6249) | CC-BY-4.0 | `src/content/**.md` | 2750 |
 | extra | Traefik | [traefik/traefik](https://github.com/traefik/traefik) | [`38d53dd06c53`](https://github.com/traefik/traefik/tree/38d53dd06c53c7e9bd08e57b217e72686d823610) | MIT | `docs/content/**.md` | 856 |
 | extra | Svelte | [sveltejs/svelte](https://github.com/sveltejs/svelte) | [`fe21fce019e7`](https://github.com/sveltejs/svelte/tree/fe21fce019e7797a9eeb5066211ff42e4e7cca8d) | MIT | `documentation/docs/**.md` | 421 |
-| extra | uv | [astral-sh/uv](https://github.com/astral-sh/uv) | [`564a2074b02e`](https://github.com/astral-sh/uv/tree/564a2074b02eb9de5aaaa9491ed74357ade0332f) | MIT OR Apache-2.0 | `docs/**.md` | 604 |
-| extra | Kubernetes | [kubernetes/website](https://github.com/kubernetes/website) | [`15f1bc1e5079`](https://github.com/kubernetes/website/tree/15f1bc1e507902614d5b66703e2aa106b1f5d8ea) | CC-BY-4.0 | `content/en/docs/**.md`, `content/en/blog/**.md` | 17168 |
+| extra | uv | [astral-sh/uv](https://github.com/astral-sh/uv) | [`564a2074b02e`](https://github.com/astral-sh/uv/tree/564a2074b02eb9de5aaaa9491ed74357ade0332f) | MIT OR Apache-2.0 | `docs/**.md` | 603 |
+| extra | Kubernetes | [kubernetes/website](https://github.com/kubernetes/website) | [`15f1bc1e5079`](https://github.com/kubernetes/website/tree/15f1bc1e507902614d5b66703e2aa106b1f5d8ea) | CC-BY-4.0 | `content/en/docs/**.md`, `content/en/blog/**.md` | 17154 |
 
 The license texts of the core sources (the ones whose text is in this repository) are in
 [`LICENSES.txt`](LICENSES.txt). The code of this benchmark is MIT ([`../LICENSE`](../LICENSE)); the

@@ -192,7 +192,10 @@ def extract(archive: Path, dest: Path):
             z.extractall(dest)
     else:
         with tarfile.open(archive) as t:
-            t.extractall(dest)
+            if hasattr(tarfile, "data_filter"):  # refuses links and paths outside dest
+                t.extractall(dest, filter="data")
+            else:
+                t.extractall(dest)
 
 
 def find_binary(folder: Path, name: str) -> Path:
@@ -379,7 +382,10 @@ def load(tools: dict, notes: list[dict], sdir: Path, order: list[str]) -> dict:
             k = next((i for i, (a, b) in enumerate(zip(words, other)) if a != b), min(len(words), len(other)))
             if k > best_len:
                 best, best_len = n["id"], k
-        return best if best_len >= 5 else None
+        if best_len >= 5:
+            return best
+        same = by_title.get(title.strip(), [])
+        return same[0]["id"] if len(same) == 1 else None
 
     res = {}
     for system in order:

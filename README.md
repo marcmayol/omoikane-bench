@@ -69,7 +69,7 @@ RESULTS.md            the tables, generated
 
 A note is 1-3 consecutive paragraphs under the same heading (median ~430 characters), with the title `<project>: <nearest heading>`, the kind of note an agent saves. Code blocks, tables and markup are removed; changelogs are left out. Each source gets an equal share of the 3,000 (small ones give all they have), chosen by the hash of the note id rather than by position. `python build_corpus.py` rebuilds it from the pinned commits and gives the same file (its SHA-256 goes into every result).
 
-**Scale.** 10,000 and 100,000 add notes from *other* projects that no question is about: tldr pages, Deno, React, Traefik, Svelte, uv and Kubernetes (MIT, CC-BY-4.0). There are 31,451 of those real notes; to reach 100,000, 65,549 synthetic ones are added, each a real title from those projects with 2-4 sentences taken from 2-3 of their other notes (fixed seed, ids `syn-…`). They are built only from the distractor projects, so no answer gets a second copy. 100,000 is therefore two thirds filler: it tests how each system copes with size and noise, not with 100,000 real memories.
+**Scale.** 10,000 and 100,000 add notes from *other* projects that no question is about: tldr pages, Deno, React, Traefik, Svelte, uv and Kubernetes (MIT, CC-BY-4.0). There are 31,435 of those real notes; to reach 100,000, 65,565 synthetic ones are added, each a real title from those projects with 2-4 sentences taken from 2-3 of their other notes (fixed seed, ids `syn-…`). They are built only from the distractor projects, so no answer gets a second copy. 100,000 is therefore two thirds filler: it tests how each system copes with size and noise, not with 100,000 real memories.
 
 ## The questions
 

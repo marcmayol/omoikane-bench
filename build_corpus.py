@@ -2,7 +2,8 @@
 """Build the benchmark corpus from public documentation, deterministically.
 
     python build_corpus.py              # corpus/notes.jsonl (the ~3,000 notes questions are about)
-    python build_corpus.py --extra      # also cache/extra.jsonl (real docs used only as distractors)
+    python build_corpus.py --extra      # also cache/extra.jsonl (real docs used only as distractors),
+                                        # corpus/SOURCES.md and corpus/LICENSES.txt
 
 Every source is pinned to a commit and downloaded as a tarball from codeload.github.com into
 cache/ (not committed). The same commits give the same bytes, and the chunking below has no
@@ -166,7 +167,8 @@ def heading_text(s: str) -> str:
 def prose(p: str) -> bool:
     words = p.split()
     letters = sum(c.isalpha() for c in p)
-    return len(p) >= 80 and len(words) >= 12 and letters >= 0.6 * len(p)
+    # A "word" of 100+ characters is an encoded blob (a diagram link, a key), not prose.
+    return len(p) >= 80 and len(words) >= 12 and letters >= 0.6 * len(p) and max(map(len, words)) < 100
 
 
 def blocks(text: str):
@@ -477,7 +479,8 @@ def main():
     build_core()
     if a.extra or a.stats:
         build_extra()
-    write_sources()
+    if EXTRA_OUT.exists():  # SOURCES.md lists the notes of every source, extra included
+        write_sources()
     if a.stats:
         for n in (3000, 10000, 100000):
             ns = scale_notes(n)
