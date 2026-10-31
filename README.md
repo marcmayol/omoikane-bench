@@ -15,19 +15,36 @@ It replaces the comparison in Omoikane's `BENCHMARK.md`, which had four problems
 | — | Scale: 3,000, 10,000 and 100,000 memories, with load time and RAM |
 | — | Tokens Omoikane's recall adds to each message |
 
-**Status.** The blind questions are not written yet. The only questions in the repository are the 10 in `questions/smoke.tsv`, written by the harness author to check that it works; any result made with them is labelled *smoke test* and says nothing about either system.
+**Status.** The 250 blind questions are in `questions/blind-1.tsv`, written by an AI agent that saw only the corpus and the instructions (who, how and what it saw: `questions/AUTOR.md`). The first full run is from 2026-10-31, on Windows: every table is in [RESULTS.md](RESULTS.md) and the raw answers in `results/`.
+
+## Results so far
+
+Omoikane 1.0.0 vs engram 3.6.0, 250 blind questions, Windows desktop with NVMe. Top-1 is the share of answerable questions where the right note comes first. engram is measured three ways: with its default search, with its `any` mode, and with the question cleaned of punctuation and stop words first (`engram_clean`, its best); the table shows the best one.
+
+| Memories | Omoikane top-1 | engram top-1 (best) | Omoikane search P50 / P95 | engram P50 / P95 |
+|---|---|---|---|---|
+| 3,000 | **0.58** | 0.50 | 57 / 75 ms | 209 / 233 ms |
+| 10,000 | **0.57** | 0.49 | 108 / 135 ms | 341 / 396 ms |
+| 100,000 | **0.57** | 0.48 | 791 / 1,047 ms | 2,262 / 2,652 ms |
+
+What it says, the bad parts included:
+
+- **Paraphrases are weak for both**: when the question says the same thing in other words, top-1 is 0.09 for Omoikane and 0.06 for engram. Neither has a search that understands meaning well enough yet.
+- **Omoikane's recall** puts the right note in 93 % of natural questions, but on questions with no answer it still injects something 40 % of the time at 3,000 memories and 80 % at 100,000. About 85-104 tokens per message on average.
+- Omoikane loads faster (125 s vs 512 s at 100,000) and uses more RAM while loading (808 MB vs 348 MB).
 
 ## Run it
 
 You need Python 3.9 or newer (standard library only, no `pip install`), internet access the first time, and about 1 GB free (binaries and model ~350 MB, source tarballs ~550 MB for the scale runs). Windows, Linux and macOS.
 
 ```
-git clone <this repo> && cd omoikane-bench
+git clone https://github.com/marcmayol/omoikane-bench && cd omoikane-bench
 python run.py --quick        # 3,000 and 10,000 memories, 2 timing rounds
 python run.py                # 3,000, 10,000 and 100,000 memories, 3 timing rounds
+python run.py --label laptop # how this machine is named in the results (default: the OS)
 ```
 
-On an 8-thread desktop with an NVMe SSD, with 250 questions, `--quick` takes about 15 minutes and the full run one and a half to two hours: at 100,000 memories loading takes ~10 minutes and each engram search ~2 s.
+On an 8-thread desktop with an NVMe SSD, with 250 questions, `--quick` takes about 15 minutes and the full run about two and a half hours: at 100,000 memories loading takes ~10 minutes and each engram search ~2 s.
 
 | Option | What it does |
 |---|---|
