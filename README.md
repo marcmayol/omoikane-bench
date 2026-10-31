@@ -1,0 +1,106 @@
+# omoikane-bench
+
+A benchmark of two local memories for AI coding agents, [Omoikane](https://github.com/marcmayol/omoikane) 1.0.0 and [engram](https://github.com/Gentleman-Programming/engram) 3.6.0, that anyone can run with one command and get the same tables.
+
+**Who wrote this.** The author of Omoikane built this harness. That is the reason everything here is public and pinned: the corpus, the commits it comes from, the questions, the code that calls each system, and every raw result. If something below tilts the numbers, it can be seen and changed.
+
+It replaces the comparison in Omoikane's `BENCHMARK.md`, which had four problems: the author ran it, on one person's private notes, mostly in Spanish, and against versions that are now old. Here:
+
+| Before | Now |
+|---|---|
+| 127 private notes, mostly Spanish | 3,000 notes from public English documentation, with licenses (`corpus/`) |
+| Questions written for the author | Questions written blind by someone else, who sees only the corpus (`questions/INSTRUCCIONES.md`) |
+| Not reproducible | `python run.py` downloads both from their Releases, checks the SHA-256 and runs everything |
+| Medians only | P50 and P95, a new process per call, interleaved |
+| — | Scale: 3,000, 10,000 and 100,000 memories, with load time and RAM |
+| — | Tokens Omoikane's recall adds to each message |
+
+**Status.** The blind questions are not written yet. The only questions in the repository are the 10 in `questions/smoke.tsv`, written by the harness author to check that it works; any result made with them is labelled *smoke test* and says nothing about either system.
+
+## Run it
+
+You need Python 3.9 or newer (standard library only, no `pip install`), internet access the first time, and about 1 GB free (binaries and model ~350 MB, source tarballs ~550 MB for the scale runs). Windows, Linux and macOS.
+
+```
+git clone <this repo> && cd omoikane-bench
+python run.py --quick        # 3,000 and 10,000 memories, 2 timing rounds (~5-10 min)
+python run.py                # 3,000, 10,000 and 100,000 memories, 3 timing rounds (about an hour)
+```
+
+| Option | What it does |
+|---|---|
+| `--quick` | 3,000 and 10,000 memories only, 2 timing rounds |
+| `--scales 3000,100000` | choose the sizes |
+| `--reps N` | timing rounds over the questions |
+| `--questions FILE...` | question files (default: every `questions/*.tsv` except `smoke.tsv`; if there are none, the smoke test) |
+| `--work DIR` | where the databases go. **Use an SSD.** On a hard disk both systems are several times slower and the numbers measure the disk (one Windows test: Omoikane's search 210 ms on an HDD, 51 ms on an NVMe SSD) |
+| `--check` | only validate the question files |
+| `--report` | only rebuild `RESULTS.md` from `results/*.json` |
+| `--keep` | keep the databases at the end |
+
+It writes `results/<date>-<machine>.json` (every number, plus the rank each system gave every question) and rebuilds `RESULTS.md`.
+
+## What it touches
+
+Nothing outside this folder (and `--work`, if given):
+
+- `tools/`: the two release archives, checked against `SHA256SUMS` (Omoikane) and `checksums.txt` (engram) from the same Release, and Omoikane's embedding model (`omoi model install`, ~150 MB from Hugging Face).
+- `work/`: one folder per scale, deleted at the end. Omoikane runs with `OMOIKANE_DB`, `OMOIKANE_HOME` and `OMOIKANE_MODELS` pointing there, and `OMOIKANE_AUTO_UPDATE=0`, `OMOIKANE_SYNC_AUTO=0`, `OMOIKANE_BACKUPS=0`. engram runs with `ENGRAM_DATA_DIR` there and `ENGRAM_NO_UPDATE_CHECK=1` (otherwise it calls GitHub on every command).
+- `cache/`: the source tarballs of the corpus.
+
+Nothing is installed, no agent is configured, and `~/.omoikane` and `~/.engram` are not read or written. The run records their modification times before and after and says in `RESULTS.md` that they did not change.
+
+## Layout
+
+```
+run.py                the harness
+build_corpus.py       downloads the sources and makes the notes, deterministically
+corpus/notes.jsonl    the 3,000 notes (id, source, path, title, content)
+corpus/SOURCES.md     every source: repository, commit, license, files, notes taken
+corpus/LICENSES.txt   the license texts of the sources whose text is in notes.jsonl
+questions/            INSTRUCCIONES.md for the blind writer, smoke.tsv, and the question files
+results/              one JSON per run
+RESULTS.md            the tables, generated
+```
+
+## The corpus
+
+3,000 notes cut from the documentation of 15 open source projects: The Rust Book, Rust by Example, Cargo, ripgrep, fd, bat, fzf, Tokio, Poetry, pip, FastAPI, Prometheus, Vite, pnpm and Jujutsu. Licenses: MIT, Apache-2.0 and Unlicense (each source's is in `corpus/SOURCES.md`, texts in `corpus/LICENSES.txt`).
+
+A note is 1-3 consecutive paragraphs under the same heading (median ~430 characters), with the title `<project>: <nearest heading>`, the kind of note an agent saves. Code blocks, tables and markup are removed; changelogs are left out. Each source gets an equal share of the 3,000 (small ones give all they have), chosen by the hash of the note id rather than by position. `python build_corpus.py` rebuilds it from the pinned commits and gives the same file (its SHA-256 goes into every result).
+
+**Scale.** 10,000 and 100,000 add notes from *other* projects that no question is about: tldr pages, Deno, React, Traefik, Svelte, uv and Kubernetes (MIT, CC-BY-4.0). There are 31,451 of those real notes; to reach 100,000, 65,549 synthetic ones are added, each a real title from those projects with 2-4 sentences taken from 2-3 of their other notes (fixed seed, ids `syn-…`). They are built only from the distractor projects, so no answer gets a second copy. 100,000 is therefore two thirds filler: it tests how each system copes with size and noise, not with 100,000 real memories.
+
+## The questions
+
+`questions/INSTRUCCIONES.md` is the brief for the person or agent who writes them: 50 short (keywords), 80 natural, 80 paraphrases that avoid the note's words, and 40 with no answer in the corpus, in English, written seeing only the corpus and never Omoikane, engram or any result. Each one names the note that answers it. They are committed before the first run, and every result stores the repository commit and the SHA-256 of each question file, so a later edit shows.
+
+## What is measured
+
+All searches ask for 10 results, as agents get them. A question counts as found at rank *k* if the note that answers it is at position *k*.
+
+**Search quality.** top-1, top-3, top-5 and MRR (over the top 10) per question type. For the questions with no answer, how often each system returns something anyway (neither has a "nothing relevant" answer in search; a lower number is not automatically better, see below).
+
+**Latency.** Wall time of `omoi search` and `engram search`, a new process per call (that is how hooks and CLI agents call them), measured from Python with `subprocess`. The systems are interleaved question by question and the one that goes first rotates. Three calls of each are made first and discarded, so a cold disk cache is not counted. P50 and P95 over all calls. The machine (CPU, threads, RAM, OS, disk kind) is recorded.
+
+**Omoikane's recall.** Omoikane's hook injects related memories into each message on its own; engram has nothing equivalent (its hooks remind the agent to save and load recent context, but don't inject memories per message), so this is Omoikane only and is not a comparison. Each question is sent as a message, `omoi recall` reading the hook's JSON on stdin, on a copy of the database and a new session per message. Reported: how many messages get something, how many get the right note, memories per message, and the tokens it adds, **approximated as characters / 4** of the injected text (no tokenizer; real counts depend on the model).
+
+**Scale and loading.** All of the above at 3,000, 10,000 and 100,000 memories. Each system loads the same file with its own importer (`omoi import`, `engram import`; it is engram's export format, which Omoikane also reads), into an empty store. Wall time, peak resident memory of the import process (Windows: `PeakWorkingSetSize`; Linux/macOS: `ru_maxrss`) and size on disk.
+
+## Being fair to engram, and what is still debatable
+
+- **How engram is called.** engram's search is SQLite FTS5. By default every word must match, which finds nothing for most questions typed as sentences. The earlier comparisons found it does well when given keywords, so engram is run three ways and all three are reported: its default, `--match any` with the question as typed, and `--match any` with the question reduced to keywords (lowercase, stopwords and words under 4 letters removed; the list is in `run.py`). The last one is what a careful agent does and is the one to compare with. Omoikane gets the question as typed, with no help.
+- **Same data, same conditions.** Both load the same notes from the same file with their own importer, same project, same timestamps, and are asked for the same 10 results. Neither is tuned on these questions.
+- **Command line, not MCP.** Agents usually talk to both over MCP, where the process is already running and the model loaded. A new process per call adds start-up time to both, more to whichever does more at start-up. These numbers are the hook and CLI case.
+- **Only retrieval.** engram does much more than this measures: TUI, HTTP API, cloud sync, conflict review, integrations with 14 agents. So does Omoikane (sync, spaces, review). This compares finding the right memory, speed and size.
+- **Questions with no answer.** Returning something for them costs little in search (the agent reads and discards), so that row is information, not a score. It matters more for recall, where whatever is injected lands in the agent's context: there, injecting less on these is better.
+- **Recall has no rival here.** Its numbers can be compared only with themselves, between versions or settings.
+- **Tokens are an estimate** (characters / 4).
+- **Synthetic notes at 100,000** are realistic in vocabulary but not in structure. Results there say how each system degrades with noise.
+- **One corpus, one language.** English technical documentation is a fair middle ground (it's what both systems are mostly used with), but a different corpus (conversation-style notes, code, other languages) may give different results. Omoikane's model is multilingual and engram has no semantic search; English documentation favours neither on that count.
+- **The writer of the questions** chooses what to ask. Instructions ask for a spread across sources and details from the whole note, but a different writer will give somewhat different numbers. More sets from more writers make it better.
+- **The harness author maintains one of the two systems.** Review `run.py` (it is short) and send corrections.
+
+## Licenses
+
+The code (`run.py`, `build_corpus.py`) is MIT, see [LICENSE](LICENSE). The notes keep the license of their source: MIT, Apache-2.0 or Unlicense for `corpus/notes.jsonl` (details and texts in `corpus/SOURCES.md` and `corpus/LICENSES.txt`); MIT and CC-BY-4.0 for the distractor sources, which are downloaded but not redistributed here.

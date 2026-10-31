@@ -1,0 +1,13 @@
+# SMOKE TEST ONLY. Written by the person who built the harness, to check that run.py works.
+# They do not count: results from this file are labelled as a smoke test and say nothing about either system.
+# Format: type<TAB>note id (or - for none)<TAB>question
+short	cargo-405faf291e	cargo virtual workspace
+short	prometheus-faab5c3064	prometheus scrape_interval global
+short	bat-004a996347	bat git diff
+natural	poetry-4b0dcd3b7b	How do I declare a separate group of dependencies for tests in Poetry?
+natural	ripgrep-193ba498b8	When is ripgrep not the right tool to use?
+natural	jj-0c189f65a0	Does jj undo remove commit signatures after a push?
+paraphrase	tokio-16738441ae	Can the async runtime interrupt a job that hogs its worker thread?
+paraphrase	fd-2695575b05	How can a file finder leave out one particular folder while still listing hidden entries?
+none	-	How do I set the rebalance timeout of a Kafka consumer group?
+none	-	What is the default port of a PostgreSQL server?
