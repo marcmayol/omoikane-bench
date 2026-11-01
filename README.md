@@ -1,6 +1,6 @@
 # omoikane-bench
 
-A benchmark of two local memories for AI coding agents, [Omoikane](https://github.com/marcmayol/omoikane) 1.0.0 and [engram](https://github.com/Gentleman-Programming/engram) 3.6.0, that anyone can run with one command and get the same tables.
+A benchmark of two local memories for AI coding agents, [Omoikane](https://github.com/marcmayol/omoikane) 1.2.0 and [engram](https://github.com/Gentleman-Programming/engram) 3.6.0, that anyone can run with one command and get the same tables.
 
 **Who wrote this.** The author of Omoikane built this harness. That is the reason everything here is public and pinned: the corpus, the commits it comes from, the questions, the code that calls each system, and every raw result. If something below tilts the numbers, it can be seen and changed.
 
@@ -19,7 +19,25 @@ It replaces the comparison in Omoikane's `BENCHMARK.md`, which had four problems
 
 ## Results so far
 
-Omoikane 1.0.0 vs engram 3.6.0, 250 blind questions, Windows desktop with NVMe. Top-1 is the share of answerable questions where the right note comes first. engram is measured three ways: with its default search, with its `any` mode, and with the question cleaned of punctuation and stop words first (`engram_clean`, its best); the table shows the best one.
+250 blind questions, Windows desktop with NVMe. Top-1 is the share of answerable questions where the right note comes first. engram is measured three ways (default, `--match any`, and the question reduced to keywords, `engram_clean`, its best); the tables show the best one. Every table is in [RESULTS.md](RESULTS.md).
+
+**Omoikane 1.2.0** (2026-11-01; measured with a build of commit `25c38eb`, the same search and recall code as the v1.2.0 tag) adds a meaning model, EmbeddingGemma 300M. `omoikane_words` is the same binary with it turned off, which searches as 1.1 did:
+
+| Memories | | Omoikane 1.2 | 1.2, words only | engram 3.6 (best) |
+|---|---|---|---|---|
+| 3,000 | top-1, all answerable | **0.78** | 0.58 | 0.50 |
+| | top-1, paraphrases | **0.55** | 0.09 | 0.06 |
+| | top-1, natural questions | **0.89** | 0.85 | 0.71 |
+| | search P50 / P95 | 101 / 124 ms | 37 / 60 ms | 205 / 236 ms |
+| | recall injects something on a question with no answer | **7.5 %** | 40 % | – |
+| 10,000 | top-1, all answerable | **0.76** | 0.57 | 0.49 |
+| | top-1, paraphrases | **0.53** | 0.08 | 0.04 |
+| | search P50 / P95 | 126 / 150 ms | 45 / 71 ms | 337 / 384 ms |
+| | recall injects something on a question with no answer | **15 %** | 70 % | – |
+
+The meaning model costs about 60 ms per search and per recall, ~450 MB on disk, and computing each memory's vector once (730 s for 3,000, 2,437 s for 10,000 on 8 CPU threads). 100,000 was not run with it: indexing would take about 8 hours.
+
+**Omoikane 1.0.0** (2026-10-31):
 
 | Memories | Omoikane top-1 | engram top-1 (best) | Omoikane search P50 / P95 | engram P50 / P95 |
 |---|---|---|---|---|
@@ -27,11 +45,7 @@ Omoikane 1.0.0 vs engram 3.6.0, 250 blind questions, Windows desktop with NVMe. 
 | 10,000 | **0.57** | 0.49 | 108 / 135 ms | 341 / 396 ms |
 | 100,000 | **0.57** | 0.48 | 791 / 1,047 ms | 2,262 / 2,652 ms |
 
-What it says, the bad parts included:
-
-- **Paraphrases are weak for both**: when the question says the same thing in other words, top-1 is 0.09 for Omoikane and 0.06 for engram. Neither has a search that understands meaning well enough yet.
-- **Omoikane's recall** puts the right note in 93 % of natural questions, but on questions with no answer it still injects something 40 % of the time at 3,000 memories and 80 % at 100,000. About 85-104 tokens per message on average.
-- Omoikane loads faster (125 s vs 512 s at 100,000) and uses more RAM while loading (808 MB vs 348 MB).
+At 100,000 Omoikane loads faster (125 s vs 512 s) and uses more RAM while loading (808 MB vs 348 MB). The bad parts of 1.0, which 1.2 went after: paraphrases (0.09 for Omoikane, 0.06 for engram) and recall noise on questions with no answer (40 % at 3,000, 80 % at 100,000).
 
 ## Run it
 
@@ -58,6 +72,8 @@ On an 8-thread desktop with an NVMe SSD, with 250 questions, `--quick` takes abo
 | `--keep` | keep the databases at the end |
 
 It writes `results/<date>-<machine>.json` (every number, plus the rank each system gave every question) and rebuilds `RESULTS.md`.
+
+Two variables for measuring a version before it is published: `OMOIKANE_BENCH_OMOI=<path to omoi>` uses that binary instead of the pinned Release (the results say "local build" and record its SHA-256), and `OMOIKANE_BENCH_SEMANTIC_FROM=<folder>` installs the meaning model from a folder instead of downloading it.
 
 ## What it touches
 
