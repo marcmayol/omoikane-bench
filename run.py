@@ -40,7 +40,7 @@ LABEL = {"Windows": "windows", "Darwin": "macos"}.get(platform.system(), platfor
 RESULTS = ROOT / "results"
 QUESTIONS = ROOT / "questions"
 
-OMOI_VERSION = "1.2.0"
+OMOI_VERSION = "1.3.0"
 ENGRAM_VERSION = "3.6.0"
 OMOI_REPO = "marcmayol/omoikane"
 ENGRAM_REPO = "Gentleman-Programming/engram"

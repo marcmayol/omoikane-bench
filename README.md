@@ -21,6 +21,21 @@ It replaces the comparison in Omoikane's `BENCHMARK.md`, which had four problems
 
 250 blind questions, Windows desktop with NVMe. Top-1 is the share of answerable questions where the right note comes first. engram is measured three ways (default, `--match any`, and the question reduced to keywords, `engram_clean`, its best); the tables show the best one. Every table is in [RESULTS.md](RESULTS.md).
 
+**Omoikane 1.3.0** (2026-11-02; measured with a build of the release candidate, same code as the v1.3.0 tag except docs) is as accurate as 1.2 and a third of its cost. The meaning model turns on by itself from 1,000 memories, and recall asks it only to keep quiet:
+
+| Memories | | Omoikane 1.3 | 1.3, words only | engram 3.6 (best) |
+|---|---|---|---|---|
+| 3,000 | recall P50 / P95 | **32 / 69 ms** | 27 / 32 ms | – |
+| | search P50 / P95 | **64 / 112 ms** | 31 / 57 ms | 236 / 311 ms |
+| | top-1 paraphrases / natural | 0.55 / 0.89 | 0.09 / 0.85 | 0.06 / 0.71 |
+| | recall injects something on a question with no answer | **7.5 %** | 40 % | – |
+| 10,000 | recall P50 / P95 | **54 / 74 ms** | 31 / 37 ms | – |
+| | search P50 / P95 | **64 / 77 ms** | 34 / 42 ms | 347 / 387 ms |
+| | top-1 paraphrases / natural | 0.53 / 0.88 | 0.08 / 0.84 | 0.04 / 0.71 |
+| | recall injects something on a question with no answer | **15 %** | 70 % | – |
+
+Indexing the meaning vectors: 453 s for 3,000 and 1,827 s for 10,000 (1.2: 730 and 2,437). What 1.3 gave up: recall no longer adds a memory by meaning alone, so paraphrases in recall drop from 0.29 to 0.09-0.11 (search still finds them).
+
 **Omoikane 1.2.0** (2026-11-01; measured with a build of commit `25c38eb`, the same search and recall code as the v1.2.0 tag) adds a meaning model, EmbeddingGemma 300M. `omoikane_words` is the same binary with it turned off, which searches as 1.1 did:
 
 | Memories | | Omoikane 1.2 | 1.2, words only | engram 3.6 (best) |
