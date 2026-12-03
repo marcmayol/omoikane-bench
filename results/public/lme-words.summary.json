@@ -1,0 +1,50 @@
+{
+  "n": 500,
+  "overall": {
+    "hit@1": 0.852,
+    "hit@5": 0.958,
+    "hit@10": 0.976
+  },
+  "by_qtype": {
+    "knowledge-update": {
+      "n": 78,
+      "hit@1": 0.9359,
+      "hit@5": 1.0,
+      "hit@10": 1.0
+    },
+    "multi-session": {
+      "n": 133,
+      "hit@1": 0.8722,
+      "hit@5": 0.9699,
+      "hit@10": 0.9774
+    },
+    "single-session-assistant": {
+      "n": 56,
+      "hit@1": 0.9107,
+      "hit@5": 0.9643,
+      "hit@10": 0.9643
+    },
+    "single-session-preference": {
+      "n": 30,
+      "hit@1": 0.4,
+      "hit@5": 0.7667,
+      "hit@10": 0.8667
+    },
+    "single-session-user": {
+      "n": 70,
+      "hit@1": 0.9429,
+      "hit@5": 0.9857,
+      "hit@10": 1.0
+    },
+    "temporal-reasoning": {
+      "n": 133,
+      "hit@1": 0.812,
+      "hit@5": 0.9474,
+      "hit@10": 0.9774
+    }
+  },
+  "search_ms_p50": 206.4,
+  "search_ms_p95": 328.8,
+  "meaning_used": 0,
+  "omoikane": "omoi 1.18.0"
+}
