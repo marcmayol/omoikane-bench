@@ -17,7 +17,7 @@ It replaces the comparison in Omoikane's `BENCHMARK.md`, which had four problems
 
 **Status.** The 250 blind questions are in `questions/blind-1.tsv`, written by an AI agent that saw only the corpus and the instructions (who, how and what it saw: `questions/AUTOR.md`). The first full run is from 2026-10-31, on Windows: every table is in [RESULTS.md](RESULTS.md) and the raw answers in `results/`.
 
-**Public memory benchmarks.** Omoikane 1.18 on LongMemEval (500 questions) and LoCoMo (1,986), retrieval R@1/R@5/R@10 scored as mnem and MemPalace publish it, with what is and isn't the same: [PUBLIC_BENCHMARKS.md](PUBLIC_BENCHMARKS.md) (`public_benchmarks.py`, `public_tables.py`, raw results in `results/public/`).
+**Public memory benchmarks.** Omoikane 1.18 and 1.19 on LongMemEval (500 questions) and LoCoMo (1,986), retrieval R@1/R@5/R@10 scored as mnem and MemPalace publish it, next to mnem and MemPalace run here under the same harness, first with their own MiniLM (their published numbers come out) and then with EmbeddingGemma, Omoikane's model: [PUBLIC_BENCHMARKS.md](PUBLIC_BENCHMARKS.md) (`public_benchmarks.py`, `public_tables.py`, raw results in `results/public/`).
 
 ## Results so far
 
