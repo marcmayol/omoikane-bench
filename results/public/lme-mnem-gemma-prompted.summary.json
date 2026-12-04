@@ -1,0 +1,52 @@
+{
+  "n": 500,
+  "overall": {
+    "hit@1": 0.896,
+    "hit@5": 0.986,
+    "hit@10": 0.994
+  },
+  "by_qtype": {
+    "knowledge-update": {
+      "n": 78,
+      "hit@1": 0.9231,
+      "hit@5": 1.0,
+      "hit@10": 1.0
+    },
+    "multi-session": {
+      "n": 133,
+      "hit@1": 0.9248,
+      "hit@5": 0.9925,
+      "hit@10": 1.0
+    },
+    "single-session-assistant": {
+      "n": 56,
+      "hit@1": 0.9464,
+      "hit@5": 0.9643,
+      "hit@10": 0.9643
+    },
+    "single-session-preference": {
+      "n": 30,
+      "hit@1": 0.8333,
+      "hit@5": 0.9667,
+      "hit@10": 0.9667
+    },
+    "single-session-user": {
+      "n": 70,
+      "hit@1": 0.8714,
+      "hit@5": 0.9714,
+      "hit@10": 1.0
+    },
+    "temporal-reasoning": {
+      "n": 133,
+      "hit@1": 0.8571,
+      "hit@5": 0.9925,
+      "hit@10": 1.0
+    }
+  },
+  "search_ms_p50": 113.3,
+  "search_ms_p95": 215.7,
+  "meaning_used": 0,
+  "mnem": "mnem 0.1.7",
+  "embedder": "gemma",
+  "prompts": true
+}

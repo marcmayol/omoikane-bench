@@ -48,6 +48,52 @@ def p(xs, q):
     return xs[min(len(xs) - 1, int(len(xs) * q))] if xs else None
 
 
+# ---------------------------------------------------------------- the same embedder for everyone
+
+SYSTEMS = [  # (file tag, system, embedder)
+    ("meaning", "Omoikane, meaning", "EmbeddingGemma 300M, its own build (768 d), retrieval prompts; + words"),
+    ("mnem-gemma-prompted", "mnem", "EmbeddingGemma 300M, reference build (768 d), retrieval prompts"),
+    ("mempalace-gemma-prompted", "MemPalace, raw", "EmbeddingGemma 300M, reference build (768 d), retrieval prompts"),
+    ("mnem-gemma", "mnem", "EmbeddingGemma 300M, reference build (768 d), no prompt"),
+    ("mempalace-gemma", "MemPalace, raw", "EmbeddingGemma 300M, reference build (768 d), no prompt"),
+    ("mempalace-gemma-mempalace", "MemPalace, raw", "EmbeddingGemma 300M, MemPalace's own (ONNX q8, 384 d, similarity prompt)"),
+    ("words", "Omoikane, words", "none: BM25 + model2vec"),
+    ("mnem-minilm", "mnem", "all-MiniLM-L6-v2 (its default)"),
+    ("mempalace-minilm", "MemPalace, raw", "all-MiniLM-L6-v2 (ChromaDB default)"),
+]
+
+
+def same_embedder(a) -> list[str]:
+    out = ["", "## Everyone with the same embedder", "",
+           "Every row run here, with the same harness, data and scoring. R@1 / R@5 / R@10.", "",
+           "### LongMemEval (500)", "", "| system | embedder | n | R@1 | R@5 | R@10 | search P50 |", "|---|---|---|---|---|---|---|"]
+    for tag, name, emb in SYSTEMS:
+        rs = rows(f"lme-{tag}")
+        if rs:
+            out.append(f"| {name} | {emb} | {len(rs)} | " + " | ".join(pct(mean(r[f'hit@{k}'] for r in rs)) for k in KS)
+                       + f" | {p([r['search_ms'] for r in rs], .5):.0f} ms |")
+    out += ["", "By question type, R@5:", ""]
+    lme = json.loads((a.data / "longmemeval" / "longmemeval_s_cleaned.json").read_text(encoding="utf-8"))
+    have = [(t, n) for t, n, _ in SYSTEMS if rows(f"lme-{t}")]
+    out += ["| type | n | " + " | ".join(f"{n} ({t})" for t, n in have) + " |", "|---|---|" + "---|" * len(have)]
+    for qt in sorted({r["question_type"] for r in lme}):
+        cells = []
+        for t, _ in have:
+            rs = [r for r in rows(f"lme-{t}") if r["qtype"] == qt]
+            cells.append(pct(mean(r["hit@5"] for r in rs)))
+        out.append(f"| {qt} | {sum(1 for r in lme if r['question_type'] == qt)} | " + " | ".join(cells) + " |")
+    for unit, how in (("turn", "one memory per turn, turns folded into sessions by MAX (mnem's method)"),
+                      ("session", "one memory per session (MemPalace's method)")):
+        out += ["", f"### LoCoMo (1,986), {how}", "",
+                "| system | embedder | n | R@1 any | R@5 any | R@10 any | R@1 frac | R@5 frac | R@10 frac |", "|---|---|---|---|---|---|---|---|---|"]
+        for tag, name, emb in SYSTEMS:
+            rs = rows(f"locomo-{unit}-{tag}")
+            if rs:
+                out.append(f"| {name} | {emb} | {len(rs)} | " + " | ".join(pct(mean(r[f'hit@{k}'] for r in rs)) for k in KS) + " | "
+                           + " | ".join(pct(mean(r[f'frac@{k}'] for r in rs)) for k in KS) + " |")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=Path(os.environ.get("OMOIKANE_BENCH_DATA", ROOT.parent / "omoikane-bench-data")))
@@ -126,6 +172,7 @@ def main():
         out.append(f"| {c} | {n} | {cell('turn', 'hit@10')} | {cell('session', 'frac@10')} |")
     noev = sum(1 for r in base if not ev_sess(r))
     out.append(f"\n{noev} questions have no evidence session: a miss for hit, 1.0 for frac.")
+    out += same_embedder(a)
     print("\n".join(out))
 
 

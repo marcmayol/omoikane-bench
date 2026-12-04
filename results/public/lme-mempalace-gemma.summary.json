@@ -1,0 +1,52 @@
+{
+  "n": 500,
+  "overall": {
+    "hit@1": 0.836,
+    "hit@5": 0.97,
+    "hit@10": 0.986
+  },
+  "by_qtype": {
+    "knowledge-update": {
+      "n": 78,
+      "hit@1": 0.9231,
+      "hit@5": 1.0,
+      "hit@10": 1.0
+    },
+    "multi-session": {
+      "n": 133,
+      "hit@1": 0.8271,
+      "hit@5": 0.9699,
+      "hit@10": 0.9925
+    },
+    "single-session-assistant": {
+      "n": 56,
+      "hit@1": 0.9286,
+      "hit@5": 0.9643,
+      "hit@10": 0.9643
+    },
+    "single-session-preference": {
+      "n": 30,
+      "hit@1": 0.7333,
+      "hit@5": 0.9667,
+      "hit@10": 0.9667
+    },
+    "single-session-user": {
+      "n": 70,
+      "hit@1": 0.7857,
+      "hit@5": 0.9571,
+      "hit@10": 0.9714
+    },
+    "temporal-reasoning": {
+      "n": 133,
+      "hit@1": 0.8045,
+      "hit@5": 0.9624,
+      "hit@10": 0.9925
+    }
+  },
+  "search_ms_p50": 98.1,
+  "search_ms_p95": 978.7,
+  "meaning_used": 0,
+  "mempalace": "3.12.0 chromadb 1.5.9",
+  "embedder": "gemma",
+  "prompts": false
+}

@@ -29,8 +29,23 @@ Each memory's title is an opaque label ("s007", "t0412") so that the only text s
 dataset's. Results go to a JSONL, one line per question, written as it goes: a run that stops picks
 up where it was. Standard library only.
 
+mnem and MemPalace run under the same harness, with the same haystacks, questions and scoring
+(--system), each the way its own benchmark runs it:
+
+  --system mnem       `mnem http --in-memory` (the binary in --mnem), as mnem's adapters use it:
+                      bulk ingest with the text as the node summary, /v1/retrieve with limit 500.
+                      --embedder minilm (its bundled all-MiniLM-L6-v2), gemma (EmbeddingGemma 300M
+                      from embedding_server.py, through mnem's OpenAI-compatible provider) or
+                      gemma-ollama (the same model from Ollama).
+  --system mempalace  ChromaDB as MemPalace's raw benchmark mode uses it, in MemPalace's own Python
+                      (--mempalace-python; see mempalace_worker.py). --embedder minilm, gemma,
+                      gemma-ollama or gemma-mempalace (MemPalace's built-in EmbeddingGemma).
+  --prompts           put EmbeddingGemma's retrieval prompts, the ones Omoikane uses, before every
+                      stored text and every question, so those systems embed what Omoikane embeds.
+
   python public_benchmarks.py lme --data D:/omoikane-bench-data --mode words --limit 50
   python public_benchmarks.py locomo --unit turn --mode meaning
+  python public_benchmarks.py lme --system mnem --embedder gemma --prompts --mnem <mnem.exe>
 """
 
 from __future__ import annotations
@@ -205,6 +220,170 @@ class Omoi:
         return [m["id"] for m in res], ms
 
 
+# ---------------------------------------------------------------- mnem and MemPalace, the same way
+
+HOME_ENV = ("HOME", "USERPROFILE")
+
+
+def side_env(home: Path) -> dict:
+    """Environment for the other systems: their caches (models, global config) under --work, not
+    in the user's home. Hugging Face downloads go to HF_HOME if it is set."""
+    e = dict(os.environ)
+    home.mkdir(parents=True, exist_ok=True)
+    for k in HOME_ENV:
+        e[k] = str(home)
+    return e
+
+
+class Mnem:
+    """mnem (github.com/uranid/mnem) through its HTTP API, as its own benchmark adapters
+    (benchmarks/harness/adapters/longmemeval_session.py and locomo.py) do: `mnem http --in-memory`
+    with MNEM_BENCH=1 so each haystack gets its own label, `POST /v1/nodes/bulk` with the text as
+    the node summary, `POST /v1/retrieve` with the question, that label, limit 500 and vector_cap
+    10,000. The embedder is the `[embed]` section of the repository's config.toml."""
+
+    def __init__(self, binary: Path, work: Path, embedder: str, ollama: str, port: int, embed_url: str):
+        self.bin, self.work, self.embedder, self.ollama, self.port = binary, work, embedder, ollama, port
+        self.embed_url = embed_url
+        self.proc = None
+        self.meaning_used = None
+        self.url = f"http://127.0.0.1:{port}"
+
+    def config(self) -> str:
+        if self.embedder == "minilm":
+            return '[embed]\nprovider = "onnx"\nmodel = "all-MiniLM-L6-v2"\n'
+        if self.embedder in ("gemma", "gemma-ollama"):
+            # EmbeddingGemma through mnem's "openai" provider: from embedding_server.py (gemma) or
+            # Ollama's OpenAI-compatible endpoint (gemma-ollama). mnem's own "ollama" provider can't
+            # be used: it probes the model with an empty input, current Ollama answers that with no
+            # vector, and then every node is skipped.
+            url = self.embed_url if self.embedder == "gemma" else self.ollama
+            return (f'[embed]\nprovider = "openai"\nmodel = "embeddinggemma"\nbase_url = "{url}"\n'
+                    'api_key_env = "OMOIKANE_BENCH_OLLAMA_KEY"\ndim_override = 768\ntimeout_secs = 300\n')
+        raise SystemExit(f"mnem: unknown embedder {self.embedder}")
+
+    def post(self, path: str, body: dict, timeout: int = 900) -> dict:
+        import urllib.request
+        req = urllib.request.Request(self.url + path, data=json.dumps(body).encode("utf-8"),
+                                     headers={"content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def start_batch(self, name: str):
+        import urllib.request
+        self.stop_batch()
+        repo = self.work / name / "repo"
+        (repo / ".mnem").mkdir(parents=True, exist_ok=True)
+        (repo / ".mnem" / "config.toml").write_text(self.config(), encoding="utf-8")
+        env = side_env(self.work / "home-mnem")
+        env.update({"OMOIKANE_BENCH_OLLAMA_KEY": "ollama", "MNEM_BENCH": "1", "MNEM_NO_WIZARD": "1", "MNEM_DISABLE_GLOBAL_CONFIG": "1",
+                    "MNEM_GLOBAL_DIR": str(self.work / "home-mnem" / ".mnemglobal")})
+        self.log = open(self.work / name / "mnem.log", "wb")
+        self.proc = subprocess.Popen([str(self.bin), "http", "--in-memory", "--bind", f"127.0.0.1:{self.port}", "--repo", str(repo)],
+                                     env=env, stdout=self.log, stderr=subprocess.STDOUT)
+        for _ in range(300):
+            try:
+                with urllib.request.urlopen(self.url + "/v1/healthz", timeout=2) as r:
+                    if json.loads(r.read()).get("ok"):
+                        return
+            except OSError:
+                time.sleep(0.2)
+        raise RuntimeError("mnem http did not start")
+
+    def stop_batch(self):
+        if self.proc:
+            self.proc.kill()
+            self.proc.wait()
+            self.proc = None
+            self.log.close()
+
+    def load(self, folder: Path, docs: list[tuple[str, str]]) -> tuple[dict, float, float | None]:
+        self.label = "B" + re.sub(r"[^A-Za-z0-9]", "", folder.name)
+        nodes = [{"label": self.label, "summary": text, "props": {"doc": lab}, "author": "bench"} for lab, text in docs]
+        t0 = time.perf_counter()
+        r = self.post("/v1/nodes/bulk", {"nodes": nodes, "author": "bench", "message": self.label, "auto_embed": True})
+        t = time.perf_counter() - t0
+        res = r.get("results", [])
+        if r.get("embedded") != len(docs):
+            raise RuntimeError(f"mnem embedded {r.get('embedded')} of {len(docs)} nodes in {folder.name} (skipped {r.get('skipped_embed')})")
+        return {x["id"]: lab for (lab, _), x in zip(docs, res)}, t, None
+
+    def search(self, folder: Path, q: str, limit: int) -> tuple[list[str], float]:
+        t0 = time.perf_counter()
+        r = self.post("/v1/retrieve", {"text": q, "label": self.label, "limit": max(500, limit), "vector_cap": 10000}, timeout=300)
+        ms = (time.perf_counter() - t0) * 1000
+        if r.get("skipped"):
+            raise RuntimeError(f"mnem retrieve skipped a lane: {r['skipped']}")
+        return [it["id"] for it in r.get("items", [])], ms
+
+
+class MemPalace:
+    """MemPalace's retrieval, in its own Python (mempalace_worker.py): see that file."""
+
+    def __init__(self, python: Path, work: Path, embedder: str, ollama: str, embed_url: str):
+        self.python, self.work, self.embedder, self.ollama = python, work, embedder, ollama
+        self.embed_url = embed_url
+        self.proc = None
+        self.meaning_used = None
+
+    def ask(self, req: dict) -> dict:
+        self.proc.stdin.write((json.dumps(req, ensure_ascii=False) + "\n").encode("utf-8"))
+        self.proc.stdin.flush()
+        line = self.proc.stdout.readline()
+        if not line:
+            raise RuntimeError("the MemPalace worker stopped")
+        return json.loads(line)
+
+    def start_batch(self, name: str):
+        if self.proc and self.proc.poll() is None:
+            return  # one worker for the whole run: a fresh collection per haystack
+        env = side_env(self.work / "home-mempalace")
+        env["ANONYMIZED_TELEMETRY"] = "False"
+        self.proc = subprocess.Popen([str(self.python), "-I", str(ROOT / "mempalace_worker.py"), "--embedder", self.embedder, "--ollama", self.ollama, "--url", self.embed_url],
+                                     env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(self.work / "mempalace.log", "ab"))
+
+    def stop_batch(self):
+        pass
+
+    def close(self):
+        if self.proc:
+            self.proc.kill()
+            self.proc.wait()
+            self.proc = None
+
+    def load(self, folder: Path, docs: list[tuple[str, str]]) -> tuple[dict, float, float | None]:
+        r = self.ask({"op": "load", "docs": docs})
+        if r["n"] != len(docs):
+            raise RuntimeError(f"MemPalace stored {r['n']} of {len(docs)}")
+        return {lab: lab for lab, _ in docs}, r["s"], None
+
+    def search(self, folder: Path, q: str, limit: int) -> tuple[list[str], float]:
+        r = self.ask({"op": "search", "q": q, "limit": limit})
+        return r["labels"], r["ms"]
+
+
+class Prompted:
+    """EmbeddingGemma's own retrieval prompts, the ones Omoikane uses (src/gemma.rs), put in front of
+    every text another system stores and every question it is asked. The prompt is plain text before
+    the text (that is how EmbeddingGemma takes it), so a system that only embeds what it is given gets
+    the same input Omoikane's model gets. For dense-only systems the stored text has no other use."""
+
+    QUERY = "task: search result | query: "
+    DOCUMENT = "title: none | text: "
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def load(self, folder, docs):
+        return self.inner.load(folder, [(lab, self.DOCUMENT + text) for lab, text in docs])
+
+    def search(self, folder, q, limit):
+        return self.inner.search(folder, self.QUERY + q, limit)
+
+
 def remove(path: Path):
     for _ in range(20):
         try:
@@ -242,7 +421,7 @@ def run_lme(a, omoi: Omoi, out: Path):
         data = data[: a.limit]
     done = done_keys(out, "qid")
     todo = [r for r in data if r["question_id"] not in done]
-    log(f"LongMemEval, {a.mode}: {len(data)} questions, {len(done)} already done, {len(todo)} to go")
+    log(f"LongMemEval, {a.tag}: {len(data)} questions, {len(done)} already done, {len(todo)} to go")
     batch = None
     with out.open("a", encoding="utf-8") as f:
         for n, rec in enumerate(todo):
@@ -250,7 +429,7 @@ def run_lme(a, omoi: Omoi, out: Path):
                 if batch:
                     omoi.stop_batch()
                     remove(omoi.work / batch)
-                batch = f"lme-{a.mode}-{n // a.batch:04d}"
+                batch = f"lme-{a.tag}-{n // a.batch:04d}"
                 remove(omoi.work / batch)
                 omoi.start_batch(batch)
             wait_for_ram(a.min_ram)
@@ -302,7 +481,7 @@ def run_locomo(a, omoi: Omoi, out: Path):
     if a.limit:
         data = data[: a.limit]
     done = done_keys(out, "sample_id")
-    log(f"LoCoMo, unit {a.unit}, {a.mode}: {len(data)} conversations, {len(done)} already done")
+    log(f"LoCoMo, unit {a.unit}, {a.tag}: {len(data)} conversations, {len(done)} already done")
     # Turns: ask for many so that ten different sessions come out of them (mnem asks for 500 turns).
     limit = a.turn_pool if a.unit == "turn" else max(KS)
     with out.open("a", encoding="utf-8") as f:
@@ -311,7 +490,7 @@ def run_locomo(a, omoi: Omoi, out: Path):
             if sample_id in done:
                 continue
             wait_for_ram(a.min_ram)
-            batch = f"locomo-{a.unit}-{a.mode}-{sample_id}"
+            batch = f"locomo-{a.unit}-{a.tag}-{sample_id}"
             remove(omoi.work / batch)
             omoi.start_batch(batch)
             folder = omoi.work / batch / "db"
@@ -389,7 +568,15 @@ def main():
     ap.add_argument("--omoi", type=Path, default=os.environ.get("OMOIKANE_BENCH_OMOI"))
     ap.add_argument("--models", type=Path, default=None, help="Omoikane's models folder (default: <data>/models)")
     ap.add_argument("--work", type=Path, default=None, help="where the throwaway databases go (default: <data>/work)")
-    ap.add_argument("--mode", choices=["words", "meaning"], default="words")
+    ap.add_argument("--mode", choices=["words", "meaning"], default="words", help="Omoikane: meaning model off or on")
+    ap.add_argument("--system", choices=["omoikane", "mnem", "mempalace"], default="omoikane")
+    ap.add_argument("--embedder", default=None, help="mnem: minilm | gemma | gemma-ollama; MemPalace: minilm | gemma | gemma-ollama | gemma-mempalace")
+    ap.add_argument("--mnem", type=Path, default=os.environ.get("OMOIKANE_BENCH_MNEM"), help="the mnem binary")
+    ap.add_argument("--mempalace-python", type=Path, default=os.environ.get("OMOIKANE_BENCH_MEMPALACE_PY"), help="python of a venv with mempalace installed")
+    ap.add_argument("--prompts", action="store_true", help="mnem / MemPalace: put EmbeddingGemma's retrieval prompts (Omoikane's) before texts and questions")
+    ap.add_argument("--ollama", default="http://127.0.0.1:11434")
+    ap.add_argument("--embed-url", default="http://127.0.0.1:11500", help="embedding_server.py, for --embedder gemma")
+    ap.add_argument("--port", type=int, default=9876, help="mnem: port for its HTTP API")
     ap.add_argument("--unit", choices=["turn", "session"], default="turn", help="LoCoMo: one memory per turn or per session")
     ap.add_argument("--turn-pool", type=int, default=200, help="LoCoMo turns: how many turns to ask for")
     ap.add_argument("--limit", type=int, default=None, help="first N questions (LongMemEval) or conversations (LoCoMo)")
@@ -398,9 +585,15 @@ def main():
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--summary-only", action="store_true")
     a = ap.parse_args()
-    if not a.omoi:
-        sys.exit("say which omoi to measure: --omoi or OMOIKANE_BENCH_OMOI")
-    name = f"lme-{a.mode}" if a.bench == "lme" else f"locomo-{a.unit}-{a.mode}"
+    if a.system == "omoikane":
+        if not a.omoi:
+            sys.exit("say which omoi to measure: --omoi or OMOIKANE_BENCH_OMOI")
+        a.tag = a.mode
+    else:
+        if not a.embedder:
+            sys.exit("say which embedder: --embedder")
+        a.tag = f"{a.system}-{a.embedder}" + ("-prompted" if a.prompts else "")
+    name = f"lme-{a.tag}" if a.bench == "lme" else f"locomo-{a.unit}-{a.tag}"
     if a.limit:
         name += f"-first{a.limit}"
     out = a.out or ROOT / "results" / "public" / f"{name}.jsonl"
@@ -408,13 +601,32 @@ def main():
     if not a.summary_only:
         work = a.work or a.data / "work"
         work.mkdir(parents=True, exist_ok=True)
-        omoi = Omoi(a.omoi.resolve(), work.resolve(), (a.models or a.data / "models").resolve(), a.mode)
+        if a.system == "omoikane":
+            omoi = Omoi(a.omoi.resolve(), work.resolve(), (a.models or a.data / "models").resolve(), a.mode)
+        elif a.system == "mnem":
+            omoi = Mnem(a.mnem.resolve(), work.resolve(), a.embedder, a.ollama, a.port, a.embed_url)
+        else:
+            omoi = MemPalace(a.mempalace_python, work.resolve(), a.embedder, a.ollama, a.embed_url)
+        if a.prompts:
+            omoi = Prompted(omoi)
         try:
             (run_lme if a.bench == "lme" else run_locomo)(a, omoi, out)
         finally:
             omoi.stop_batch()
+            if hasattr(omoi, "close"):
+                omoi.close()
     s = summarize(out)
-    s["omoikane"] = subprocess.run([str(a.omoi), "--version"], capture_output=True, text=True).stdout.strip() if a.omoi else None
+    if a.system == "omoikane":
+        s["omoikane"] = subprocess.run([str(a.omoi), "--version"], capture_output=True, text=True).stdout.strip() if a.omoi else None
+    elif a.system == "mnem":
+        s["mnem"] = subprocess.run([str(a.mnem), "--version"], capture_output=True, text=True).stdout.strip() if a.mnem else None
+        s["embedder"] = a.embedder
+        s["prompts"] = a.prompts
+    else:
+        s["mempalace"] = subprocess.run([str(a.mempalace_python), "-c", "import importlib.metadata as m; print(m.version('mempalace'), 'chromadb', m.version('chromadb'))"],
+                                        capture_output=True, text=True).stdout.strip() if a.mempalace_python else None
+        s["embedder"] = a.embedder
+        s["prompts"] = a.prompts
     out.with_suffix(".summary.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
     print(json.dumps({"n": s["n"], "overall": s["overall"], "p50_ms": s["search_ms_p50"]}, indent=1))
 

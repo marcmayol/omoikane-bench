@@ -4,7 +4,9 @@
 
 **What it measures.** Retrieval only: is the session that holds the answer among the first K results of Omoikane's own `search`? Not whether an LLM then answers correctly. This is the number [mnem](https://github.com/uranid/mnem/tree/main/benchmarks) and [MemPalace](https://github.com/MemPalace/mempalace/tree/main/benchmarks) publish as R@5 / R@10, scored the same way, so the rows below can sit next to theirs. Where the setup is not the same, the [differences](#what-is-not-the-same) section says so.
 
-Omoikane **1.18.0** (master, commit `7f3adbf`), built locally, used as a black box through its CLI: `omoi import` of each haystack into a new throwaway database, `omoi search --json` with the question as written. No LLM, no reranking, no query rewriting. Measured on 2026-12-03, Windows 11, Intel i7-9700K (8 threads), 64 GB RAM, NVMe.
+Omoikane **1.18.0** (master, commit `7f3adbf`), built locally, used as a black box through its CLI: `omoi import` of each haystack into a new throwaway database, `omoi search --json` with the question as written. No LLM, no reranking, no query rewriting. Measured on 2026-12-03, Windows 11, Intel i7-9700K (8 threads), 64 GB RAM, NVMe. Omoikane **1.19.0** returns the same top 10 on every question checked (the first 50 of LongMemEval in words mode, the first 20 in meaning mode), so these rows stand for 1.19 too.
+
+**Same embedder for everyone.** The first tables below put Omoikane next to the numbers mnem and MemPalace publish with all-MiniLM-L6-v2, a model about 14 times smaller than the one Omoikane uses. That compares more than the systems. So mnem and MemPalace were also installed on the same PC and run under this harness, first with their own MiniLM (their published numbers come out, list for list) and then with EmbeddingGemma 300M, Omoikane's model: [the same embedder for everyone](#the-same-embedder-for-everyone).
 
 ## Results
 
@@ -54,7 +56,7 @@ The `hit` columns of the session rows and the `frac` columns of the turn rows ar
 | mnem v0.1.0 (published) | turn | any, MAX | – | 0.726 | 0.855 |
 | **Omoikane 1.18, meaning** | session | fraction (MemPalace) | 0.582 | **0.850** | **0.930** |
 | Omoikane 1.18, words | session | fraction (MemPalace) | 0.605 | 0.842 | 0.917 |
-| MemPalace, session, no rerank (published) | session | fraction | – | 0.508 | 0.603 |
+| MemPalace, session, no rerank (published) | session | fraction | – | – | 0.603 |
 | random order, same conversations | | any / fraction | 0.048 / 0.039 | 0.224 / 0.187 | 0.423 / 0.372 |
 
 All the Omoikane rows, both scorings:
@@ -65,6 +67,8 @@ All the Omoikane rows, both scorings:
 | turn | meaning | 0.716 | 0.925 | 0.969 | 0.662 | 0.889 | 0.945 | 62 ms |
 | session | words | 0.654 | 0.890 | 0.954 | 0.605 | 0.842 | 0.917 | 204 ms |
 | session | meaning | 0.637 | 0.892 | 0.958 | 0.582 | 0.850 | 0.930 | 53 ms |
+
+An earlier version of this table, and mnem's own comparison table, gave MemPalace 0.508 at R@5. That figure is MemPalace's session baseline scored *any* (is one evidence session in the top 5), not by fraction: run here, MemPalace with MiniLM gives 0.507 any and 0.462 fraction at R@5, and 0.603 fraction at R@10, its published number. MemPalace publishes only the R@10.
 
 The strict one, turn level (is an evidence *turn* itself among the first K turns, any): words R@1 0.318, R@5 0.543, R@10 0.622; meaning 0.431, 0.718, 0.794. MemPalace publishes 0.480 at R@10 for its dialog-level baseline, but as a fraction of the evidence turns, so it is not the same number.
 
@@ -81,8 +85,101 @@ By LoCoMo category number (R@10; turn memories scored any, session memories scor
 Read this with care:
 
 - **LoCoMo's haystacks are small.** A conversation has 19 to 32 sessions, so the top 10 is a third to a half of all of them: a random order already gets 0.42 at R@10 (any). R@1 and R@5 say more than R@10 here.
-- **The gap with mnem and MemPalace on LoCoMo is large (+0.20 to +0.33), and most of it is probably not "Omoikane is smarter".** LoCoMo questions name people, places and things that are in the evidence turn ("What did Caroline research?"), which is where words do well, and Omoikane's words-only mode alone is already at 0.880 / 0.933 (any) and 0.842 / 0.917 (fraction). The dense baselines use all-MiniLM-L6-v2, which reads at most 256 word pieces: a whole LoCoMo session is several times that, so in MemPalace's session mode most of each session is never embedded. That is a limit of the embedder they chose, not of the method, and MemPalace's own hybrid modes (keywords added, still no LLM) reach 0.889 at R@10, near Omoikane.
+- **The gap with mnem and MemPalace on LoCoMo is large (+0.20 to +0.33), and most of it is probably not "Omoikane is smarter".** LoCoMo questions name people, places and things that are in the evidence turn ("What did Caroline research?"), which is where words do well, and Omoikane's words-only mode alone is already at 0.880 / 0.933 (any) and 0.842 / 0.917 (fraction). The dense baselines use all-MiniLM-L6-v2, which reads at most 256 word pieces: a whole LoCoMo session is several times that, so in MemPalace's session mode most of each session is never embedded. That is a limit of the embedder they chose, not of the method, and MemPalace's own hybrid modes (keywords added, still no LLM) reach 0.889 at R@10, near Omoikane. The next section measures this: with EmbeddingGemma the gap shrinks to a few points on turns and stays at 0.10-0.16 (R@1, R@5) on whole sessions.
 - **The meaning model helps on LoCoMo turns and barely on whole sessions.** Over sessions, its 2,048-token window still cuts the longest ones, and R@1 even drops a little (0.605 → 0.582, fraction).
+
+## The same embedder for everyone
+
+Here mnem and MemPalace were installed on this PC and run under the same harness as Omoikane, on the same haystacks, with the same questions and the same scoring. Measured on 2026-12-04.
+
+- **mnem 0.1.7**, the Windows build from its GitHub release, run the way its own benchmark adapters run it: `mnem http --in-memory` with `MNEM_BENCH=1`, one label per haystack, `POST /v1/nodes/bulk` with the text as the node summary, `POST /v1/retrieve` with the question, limit 500 and `vector_cap` 10,000.
+- **MemPalace 3.12.0** from PyPI (ChromaDB 1.5.9), run the way its "raw" benchmark mode runs it (`longmemeval_bench.py`, `locomo_bench.py`): a fresh ChromaDB collection per haystack, `add`, then `query` with the question ([`mempalace_worker.py`](mempalace_worker.py)). Its 96.6 % and 60.3 % come from this mode. Its shipping search is hybrid (BM25 plus vectors) and its benchmark has hybrid modes too; those were not run here.
+
+### First: do their published numbers come out here?
+
+Yes, with their default all-MiniLM-L6-v2, down to the lists:
+
+| | published | here |
+|---|---|---|
+| LongMemEval, mnem | R@5 0.966, R@10 0.982 | 0.966 / 0.982 (R@1 0.806); the top 5 of all 500 questions is the same as in mnem's per-question file |
+| LongMemEval, MemPalace raw | R@5 0.966, R@10 0.982 | 0.966 / 0.982; the top 10 of all 500 is the same as in MemPalace's per-question file |
+| LoCoMo, mnem (turns, MAX, any) | R@5 0.727, R@10 0.857 (1,977 questions) | 0.726 / 0.855 (1,986). mnem's file has 3 questions fewer in each of conv-26, conv-49 and conv-50 (probably another revision of `locomo10.json`); on the other 7 conversations, 1,386 of 1,387 top-5 lists are the same |
+| LoCoMo, MemPalace (sessions, fraction) | R@10 0.603 | 0.603; the top 10 of all 1,986 questions is the same as in MemPalace's file |
+
+mnem and MemPalace raw return the same ranking as each other on every question with MiniLM, and on almost every one with EmbeddingGemma: the same top 10 on 489 to 494 of the 500 LongMemEval questions and on 1,884 to 1,986 of the 1,986 LoCoMo ones, the rest swapping near-ties, so every R@K is within 0.002. Both are a plain cosine top K over the same vectors, so with the same embedder they are, for this measure, the same system. The tables show both where both were run.
+
+### Then: EmbeddingGemma for them too
+
+EmbeddingGemma 300M was given to mnem and MemPalace in three ways:
+
+| | how | prompts |
+|---|---|---|
+| reference, prompts | `google/embeddinggemma-300m` with sentence-transformers, float32 on the GPU, cut at 2,048 tokens like Omoikane's, behind an OpenAI-compatible `/v1/embeddings` ([`embedding_server.py`](embedding_server.py)). mnem reaches it through its `openai` provider, MemPalace through its own OpenAI-compatible embedding function | the harness puts EmbeddingGemma's retrieval prompts, the ones Omoikane uses, in the text itself (`title: none \| text: ` before each stored text, `task: search result \| query: ` before each question), so they embed what Omoikane's model embeds |
+| reference, no prompt | the same | none: what a user who points either tool at an EmbeddingGemma endpoint gets |
+| MemPalace's own | MemPalace's built-in `embedding_model: embeddinggemma` (ONNX, int8, cut to 384 dims), on the GPU with its `[dml]` extra | its own (`task: sentence similarity \| query: ` on both sides) |
+
+Omoikane's row is its own build of the same weights (768 dims, 2,048 tokens, the retrieval prompts) combined with its words lane, as it ships. Omoikane has no vector-only switch, so its row is the system against their systems, with the model now held fixed.
+
+The first plan was Ollama's `embeddinggemma`. It works (on 325 LongMemEval questions it gives the same R@5 as the reference build, with small reorderings lower down), but here it was slow and stopped twice under four clients, so the reference build ran everything. Two things found on the way are in [notes](#notes-from-installing-them).
+
+#### LongMemEval, 500 questions
+
+| system | embedder | R@1 | R@5 | R@10 |
+|---|---|---|---|---|
+| **Omoikane 1.18, meaning** | EmbeddingGemma, its own build, retrieval prompts; + words | **0.916** | 0.984 | 0.990 |
+| MemPalace raw | EmbeddingGemma, reference, retrieval prompts | 0.896 | **0.986** | **0.994** |
+| mnem | EmbeddingGemma, reference, retrieval prompts | 0.896 | **0.986** | **0.994** |
+| MemPalace raw | EmbeddingGemma, MemPalace's own | 0.894 | 0.984 | 0.992 |
+| MemPalace raw | EmbeddingGemma, reference, no prompt | 0.836 | 0.970 | 0.986 |
+| mnem | EmbeddingGemma, reference, no prompt | 0.836 | 0.972 | 0.986 |
+| Omoikane 1.18, words | none (BM25 + model2vec) | 0.852 | 0.958 | 0.976 |
+| mnem / MemPalace raw | all-MiniLM-L6-v2 (their default) | 0.806 | 0.966 | 0.982 |
+
+With the same model, LongMemEval is a tie: Omoikane puts the right session first more often (+0.020 at R@1, 10 questions), and mnem and MemPalace have it in the top 5 and top 10 one and two questions more often. The prompts matter more than the system: without them EmbeddingGemma barely beats MiniLM at R@5 (0.970 against 0.966).
+
+#### LoCoMo, 1,986 questions
+
+Turns, folded into sessions by MAX (mnem's method):
+
+| system | embedder | R@1 any | R@5 any | R@10 any | R@1 frac | R@5 frac | R@10 frac |
+|---|---|---|---|---|---|---|---|
+| **Omoikane 1.18, meaning** | EmbeddingGemma, its own build, prompts; + words | **0.716** | **0.925** | **0.969** | **0.662** | **0.889** | **0.945** |
+| MemPalace raw | EmbeddingGemma, reference, prompts | 0.672 | 0.915 | 0.965 | 0.619 | 0.877 | 0.941 |
+| mnem | EmbeddingGemma, reference, prompts | 0.673 | 0.916 | 0.965 | 0.619 | 0.878 | 0.941 |
+| MemPalace raw | EmbeddingGemma, MemPalace's own | 0.616 | 0.880 | 0.951 | 0.574 | 0.830 | 0.919 |
+| MemPalace raw | EmbeddingGemma, reference, no prompt | 0.580 | 0.863 | 0.937 | 0.536 | 0.818 | 0.904 |
+| mnem | EmbeddingGemma, reference, no prompt | 0.580 | 0.863 | 0.937 | 0.536 | 0.818 | 0.904 |
+| Omoikane 1.18, words | none | 0.634 | 0.880 | 0.933 | 0.588 | 0.832 | 0.897 |
+| mnem / MemPalace raw | all-MiniLM-L6-v2 | 0.411 | 0.726 | 0.855 | 0.378 | 0.677 | 0.818 |
+
+One memory per session (MemPalace's method):
+
+| system | embedder | R@1 any | R@5 any | R@10 any | R@1 frac | R@5 frac | R@10 frac |
+|---|---|---|---|---|---|---|---|
+| **Omoikane 1.18, meaning** | EmbeddingGemma, its own build, prompts; + words | 0.637 | **0.892** | **0.958** | 0.582 | **0.850** | **0.930** |
+| MemPalace raw | EmbeddingGemma, reference, prompts | 0.470 | 0.799 | 0.913 | 0.425 | 0.754 | 0.885 |
+| mnem | EmbeddingGemma, reference, prompts | 0.470 | 0.798 | 0.913 | 0.425 | 0.753 | 0.885 |
+| MemPalace raw | EmbeddingGemma, reference, no prompt | 0.482 | 0.803 | 0.919 | 0.435 | 0.754 | 0.888 |
+| mnem | EmbeddingGemma, reference, no prompt | 0.482 | 0.803 | 0.919 | 0.435 | 0.754 | 0.888 |
+| MemPalace raw | EmbeddingGemma, MemPalace's own | 0.452 | 0.768 | 0.904 | 0.406 | 0.721 | 0.870 |
+| Omoikane 1.18, words | none | **0.654** | 0.890 | 0.954 | **0.605** | 0.842 | 0.917 |
+| mnem / MemPalace raw | all-MiniLM-L6-v2 | 0.264 | 0.507 | 0.648 | 0.236 | 0.462 | 0.603 |
+
+What this says:
+
+- **Most of the old gap was the embedder.** With MiniLM, Omoikane was 0.11 to 0.39 ahead on LoCoMo. With EmbeddingGemma and the same prompts, on turns the gap is 0.04 at R@1 and at most 0.012 at R@5 and R@10.
+- **On whole sessions Omoikane is still clearly ahead** (0.850 against 0.754 at R@5, fraction), and the reason is its words lane, not the model: Omoikane with words alone (0.842) beats every vector-only row. A session is long, any embedding of it is a blur, and the names in the question are still in the text.
+- **On LongMemEval it is a tie.** Its questions are paraphrased far from the session's words, and there the model does the work for everyone.
+- **The retrieval prompts are worth as much as the system.** EmbeddingGemma without them loses 0.06 to 0.09 at R@1. MemPalace's built-in option, with its symmetric similarity prompt and 384 dims, sits in between. On whole sessions the prompts make no difference.
+
+Latency is not compared here: the reference model ran on the GPU, shared by up to five runs at once, while Omoikane's runs on the CPU.
+
+### Notes from installing them
+
+- `cargo binstall mnem-cli` doesn't find the binary in mnem 0.1.7's Windows zip (the paths inside it use backslashes) and falls back to compiling; the release zip works when unpacked by hand.
+- `mnem http` ignores the `MNEM_EMBED_*` environment variables; the embedder has to go in the repository's `.mnem/config.toml`. Without `MNEM_BENCH=1` it also ignores the per-haystack labels, so every question would search everything loaded so far.
+- mnem's `ollama` provider doesn't work with Ollama 0.23: it probes the model with an empty input, Ollama answers with no vector, and mnem then skips every node without an error. Its `openai` provider with `dim_override = 768` works against the same Ollama.
+- Ollama 0.23 answers a batch that holds a text longer than the model's 2,048 tokens with a 400 after several minutes, where it cuts the same text sent alone. MemPalace's OpenAI-compatible function sends batches of 64 with a 120 s timeout, so on LongMemEval it fails; the harness sends one text at a time to Ollama.
 
 ## What is not the same
 
@@ -90,7 +187,7 @@ Compared with mnem's and MemPalace's published runs:
 
 | | mnem / MemPalace | here |
 |---|---|---|
-| Embedder | all-MiniLM-L6-v2 for every system (mnem's "same weights" pledge) | Omoikane's own: none in words mode, EmbeddingGemma 300M (768 dims, 2,048 tokens, ~14× MiniLM's size) in meaning mode. Omoikane can't be given MiniLM, so this compares *systems*, not retrieval methods with the embedder held fixed |
+| Embedder | all-MiniLM-L6-v2 for every system (mnem's "same weights" pledge) | Omoikane's own: none in words mode, EmbeddingGemma 300M (768 dims, 2,048 tokens, ~14× MiniLM's size) in meaning mode. Omoikane can't be given MiniLM, so these tables compare *systems*; [the same embedder for everyone](#the-same-embedder-for-everyone) gives mnem and MemPalace EmbeddingGemma instead |
 | Retrieval | dense only (vector top-K) | Omoikane's search as it ships: words (FTS5) plus vector; it is hybrid by design |
 | LongMemEval memory | one per session, user turns only, 16,000-char cap | the same |
 | LoCoMo memory | mnem: one per turn, `speaker: text`, 2,000-char cap; MemPalace: one per session, `speaker said, "text"` | the same, both |
@@ -129,5 +226,17 @@ python public_benchmarks.py locomo --unit turn --data <data> --omoi <omoi> --mod
 python public_benchmarks.py locomo --unit session --data <data> --omoi <omoi> --mode meaning
 python public_tables.py --data <data>
 ```
+
+mnem and MemPalace (see [the same embedder for everyone](#the-same-embedder-for-everyone)): mnem's release binary, MemPalace in its own virtual environment (`uv venv` and `uv pip install mempalace==3.12.0`), and for EmbeddingGemma a second environment with `sentence-transformers` and `torch` running `embedding_server.py` (the weights, `google/embeddinggemma-300m`, need accepting Google's terms on Hugging Face). Each run writes `results/public/<dataset>-<system>-<embedder>[-prompted].jsonl`:
+
+```
+python embedding_server.py --port 11500
+python public_benchmarks.py lme --data <data> --system mnem --embedder minilm --mnem <mnem.exe>
+python public_benchmarks.py lme --data <data> --system mnem --embedder gemma --prompts --mnem <mnem.exe>
+python public_benchmarks.py locomo --unit session --data <data> --system mempalace --embedder gemma --prompts --mempalace-python <venv>/Scripts/python.exe
+python public_benchmarks.py lme --data <data> --system mempalace --embedder gemma-mempalace --mempalace-python <venv>/Scripts/python.exe
+```
+
+mnem and MemPalace each get their own home directory inside `<data>/work`, so neither reads or writes the user's configuration.
 
 Every database is thrown away after its question (or conversation); the user's `~/.omoikane` is never opened (`OMOIKANE_HOME`, `OMOIKANE_DB` and `OMOIKANE_MODELS` point inside `<data>`). A run that stops picks up where it was, and before each database it waits if the machine has less than 3 GB of RAM free. On this machine words mode took about an hour for everything, and meaning mode about 1.5 hours for LongMemEval and under an hour for LoCoMo.
