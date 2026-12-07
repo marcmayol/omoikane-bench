@@ -2,6 +2,8 @@
 
 A benchmark of two local memories for AI coding agents, [Omoikane](https://github.com/marcmayol/omoikane) 1.2.0 and [engram](https://github.com/Gentleman-Programming/engram) 3.6.0, that anyone can run with one command and get the same tables.
 
+It also runs [Omoikane](https://github.com/marcmayol/omoikane), [mnem](https://github.com/uranid/mnem) and [MemPalace](https://github.com/MemPalace/mempalace) on the public LongMemEval and LoCoMo benchmarks with the same model, EmbeddingGemma 300M. Omoikane ties on LongMemEval and is ahead on LoCoMo; against engram, on 250 questions written blind, the right memory comes first for 78 % of answerable questions, against 50 %. Tables: [PUBLIC_BENCHMARKS.md](PUBLIC_BENCHMARKS.md#the-same-embedder-for-everyone) and [RESULTS.md](RESULTS.md).
+
 **Who wrote this.** The author of Omoikane built this harness. That is the reason everything here is public and pinned: the corpus, the commits it comes from, the questions, the code that calls each system, and every raw result. If something below tilts the numbers, it can be seen and changed.
 
 It replaces the comparison in Omoikane's `BENCHMARK.md`, which had four problems: the author ran it, on one person's private notes, mostly in Spanish, and against versions that are now old. Here:
